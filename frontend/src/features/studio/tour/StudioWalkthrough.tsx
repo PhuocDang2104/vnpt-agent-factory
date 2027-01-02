@@ -105,10 +105,10 @@ export function StudioWalkthrough(props:Props) {
   return <dialog ref={intro} className="tour-card tour-intro" aria-labelledby="tour-welcome"
     onCancel={e=>{e.preventDefault();skip()}} onKeyDown={e=>e.stopPropagation()}>
     <TourCover/>
-    <h1 id="tour-welcome" tabIndex={-1}>Welcome to ATOMS</h1>
-    <p>Build AI agents that handle repetitive tasks for you. No code needed.</p>
-    <button className="tc-blue" onClick={()=>start(true)}>Start tour <ArrowRight/></button>
-    <button className="tc-close" aria-label="Skip tour" title="Skip tour" onClick={skip}><X/></button>
+    <h1 id="tour-welcome" tabIndex={-1}>{t('Chào mừng đến với ATOMS','Welcome to ATOMS')}</h1>
+    <p>{t('Tạo agent AI để xử lý công việc lặp lại mà không cần viết mã.','Build AI agents that handle repetitive tasks for you. No code needed.')}</p>
+    <button className="tc-blue" onClick={()=>start(true)}>{t('Bắt đầu hướng dẫn','Start tutorial')} <ArrowRight/></button>
+    <button className="tc-close" aria-label={t('Bỏ qua hướng dẫn','Skip tutorial')} title={t('Bỏ qua hướng dẫn','Skip tutorial')} onClick={skip}><X/></button>
   </dialog>
 }
 
@@ -129,7 +129,7 @@ function TourSteps({navigate,close}:Props) {
   const [form,setForm] = useState<HTMLElement|null>(null)
   const [runs,record] = useState<SampleRun[]>(()=>history.state?.studioRuns ?? [])
   const visit = useEffectEvent((page:Page) => navigate(page))
-  const skip=t('Bỏ qua hướng dẫn','Skip tour')
+  const skip=t('Bỏ qua hướng dẫn','Skip tutorial')
 
   function leave(action:Action) {
     const url=new URL(location.href)

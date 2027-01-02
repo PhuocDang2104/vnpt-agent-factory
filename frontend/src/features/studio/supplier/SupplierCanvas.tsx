@@ -30,7 +30,11 @@ type Props = {
   fixed?: boolean
   // Reserve the final geometry during a Proactive preview. Only show a tile or
   // a wire once the cursor has reached its destination.
-  staging?: {pending:readonly NodeId[];unlinked?:Link}
+  staging?: {
+    pending:readonly NodeId[]
+    unlinked?:Link
+    playback?:{ active:readonly NodeId[]; done:readonly NodeId[] }
+  }
   labels?: Partial<Record<NodeId, Block>>
   primary?: ReactNode
   onConfig: (c: Config, positions?:NodePositions) => void
@@ -321,11 +325,13 @@ export function SupplierCanvas({
   }
 
   const reviewName=(id:NodeId)=> (id==='send'?t('Trước khi ','Before '):t('Sau ','After '))+labels[id].title
+  const playback=staging?.playback
   const nodes: Tile[] = spots.map(({ id, step, order, position, output, pill, inputs }) => {
     const measured={width:pill?212:stacked?54:78,height:stacked?54:78}
     const common={
       id, type:'supplier' as const, position:drag?.id===id?drag.position:position,
-      className: !skills && inspect===id ? 'inspected-step' : undefined,
+      className: playback && !isReview(id) && playback.active.includes(id) ? 'supplier-playing'
+        : !skills && inspect===id ? 'inspected-step' : undefined,
       ...measured, measured,
     }
     if(isReview(id)){
@@ -355,7 +361,8 @@ export function SupplierCanvas({
       : t('Nháp', 'Drafts') + ' · ' + pending
     return {...common,zIndex:current?3:1,data:{
       id,block:labels[id],stacked,pill,pending:staging?.pending.includes(id),inputs,
-      output,current,done:!current&&completed(id),notice,order,pulse:pulse&&reached(id),open:()=>open(id),
+      output,current,done:playback ? playback.done.includes(id) : !current&&completed(id),
+      notice,order,pulse:pulse&&reached(id),open:()=>open(id),
     }}
   })
   const visible=new Set(nodes.filter(n=>!n.data.pending).map(n=>n.id))
@@ -364,13 +371,15 @@ export function SupplierCanvas({
     const {id,source,target,handle,link,review:step}=path
     const task=link?.[1]??step!
     const order=spots.find(spot=>spot.id===target)!.order
-    const lit=reached(task)
+    const lit=playback ? !isReview(target) && playback.done.includes(target) : reached(task)
+    const working=playback ? !isReview(target) && playback.active.includes(target) :
+      reading && !['gmail','send'].includes(task)
     const gate=isReview(source)?gates[spots.find(s=>s.id===source)!.step!]:undefined
     const blocked=gate?gate.status!=='approved':source==='gmail'&&!hasEmail
     const stroke=blocked&&gate?.status==='waiting'?'#cb8518':lit?'#537cfa':'#97aac5'
     return {
       id,source,target,targetHandle:handle,type:'supplier',selectable:false,reconnectable:!blockedEdit&&!!link,
-      className: reading && !['gmail','send'].includes(task) ? 'supplier-working' : lit && pulse ? 'supplier-trail' : '',
+      className: working ? 'supplier-working' : lit && pulse ? 'supplier-trail' : '',
       style: { stroke, strokeWidth: 1.9, strokeDasharray:blocked?'5 5':undefined, animationDelay: (order - 1) * 125 + 'ms' },
       markerEnd: { type: MarkerType.ArrowClosed, markerUnits:'userSpaceOnUse', width: 21, height: 21, color: stroke },
     }

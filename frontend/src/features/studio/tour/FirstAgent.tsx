@@ -4,6 +4,7 @@ import {
   RotateCcw, ShieldCheck, Sparkles, Table2, X,
 } from 'lucide-react'
 import { Pip } from '../recorder/workspace/Pip'
+import { useLanguage } from '../language'
 import supplier from '../assistant/supplier-demo.svg'
 import invoice from '../assistant/invoice-demo.svg'
 import {
@@ -17,9 +18,11 @@ const phases = ['Describe', 'Test', 'Review']
 type Props = { entry:string; skip:()=>void; finish:()=>void }
 
 export function QuickStartLink({open}:{open:()=>void}) {
-  return <button type="button" className="fa-launch" onClick={open} aria-label="Product tour" aria-haspopup="dialog">
+  const {t}=useLanguage()
+  const title=t('Hướng dẫn','Tutorial')
+  return <button type="button" className="fa-launch" onClick={open} aria-label={title} aria-haspopup="dialog">
     <span className="fa-play" aria-hidden="true"><Play fill="currentColor" strokeWidth={1.5}/></span>
-    <span className="fa-name">Product tour</span>
+    <span className="fa-name">{title}</span>
   </button>
 }
 

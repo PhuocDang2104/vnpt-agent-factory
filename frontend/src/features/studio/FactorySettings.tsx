@@ -141,7 +141,7 @@ export function FactorySettings({ evening, night, motion, animate, quality, setQ
               {startTour && <div className="settings-row">
                 <Navigation aria-hidden />
                 <div>
-                  {t('Xem lại hướng dẫn', 'Replay the tour')}
+                  {t('Xem lại hướng dẫn', 'Replay tutorial')}
                   <small>{t('Chỉ từng nút cần bấm để giao việc và chạy agent', 'Points to each button you need to hand over a task and run an agent')}</small>
                 </div>
                 <button className="settings-account" data-tour-replay onClick={startTour}>{t('Mở', 'Open')}</button>

@@ -129,7 +129,7 @@ test('The tour can be skipped with the button or Escape and opens again from Set
   expect(await seen(page)).toBe('done')
   await expect(page.locator(stops.assistant)).toBeFocused()
   await page.goto('/?view=settings&lang=en')
-  const row = page.locator('.settings-row', { hasText: 'Replay the tour' })
+  const row = page.locator('.settings-row', { hasText: 'Replay tutorial' })
   await row.scrollIntoViewIfNeeded()
   await shot(page, 'tour-settings-en')
   await row.getByRole('button', { name: 'Open' }).click()

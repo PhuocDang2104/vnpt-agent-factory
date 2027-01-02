@@ -120,6 +120,7 @@
   color:var(--sg-link); font-size:14px; font-weight:570;
 }
 .sg-apps { justify-content:center }
+.sg-thinking { display:flex; align-items:center; gap:10px; color:var(--sg-copy) }
 .sg-apps span { color:var(--sg-ink); gap:6px }
 .sg-apps span svg,.sg-apps .wk-pip { width:26px; height:26px; stroke:none }
 .sg-apps .wk-pip { width:34px; height:34px }
@@ -127,6 +128,8 @@
 .studio .sg-apps .cp-control { margin-left:auto; min-height:32px; width:32px; padding:0; background:var(--sg-paper) }
 .studio [data-stop=ideas] .sg-next { min-height:45px; padding-inline:20px; position:relative; overflow:hidden; background:linear-gradient(116deg,#286aff,#1541ce) }
 @media(prefers-reduced-motion:no-preference) {
+  .studio:not(.still) .sg-thinking .wk-pip { animation:sg-think .76s ease-in-out alternate infinite }
+  @keyframes sg-think { to { translate:0 -3px; rotate:-7deg } }
   .studio:not(.still) .sg-typing i { animation:sg-caret .86s steps(2) infinite }
   .studio:not(.still) [data-stop=ideas] .sg-next { animation:sg-invite 1.8s ease-out infinite }
   .studio:not(.still) [data-stop=ideas] .sg-next:after {
