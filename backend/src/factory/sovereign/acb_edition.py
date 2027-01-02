@@ -12,8 +12,8 @@ from .knowledge_store import ingest, link, node
 
 EDITIONS = {
     "procurement": (EDITION, "acb.training.read"),
-    "atm": ("ACB-ATM-20261222-v3", "acb.atm.read"),
-    "compliance": ("ACB-CMP-20261222-v2", "acb.compliance.read"),
+    "atm": ("SPD-ATM-20270103-v1", "acb.atm.read"),
+    "compliance": ("SPD-CMP-20270103-v1", "acb.compliance.read"),
 }
 
 
@@ -22,8 +22,11 @@ def seed(conn, scope, role):
     sources = {}
     data = LIBRARIES[role]()
     # Reissue synthetic materials without altering historical evidence.
-    previous = {"procurement": ["ACB-20261222-v1"], "atm": ["ACB-ATM-20261222-v1", "ACB-ATM-20261222-v2"],
-                "compliance": ["ACB-CMP-20261222-v1"]}
+    previous = {
+        "procurement": ["ACB-20261222-v1", "ACB-20261222-v2"],
+        "atm": ["ACB-ATM-20261222-v1", "ACB-ATM-20261222-v2", "ACB-ATM-20261222-v3"],
+        "compliance": ["ACB-CMP-20261222-v1", "ACB-CMP-20261222-v2"],
+    }
     conn.execute("""UPDATE kg_node n SET retired=true FROM kg_document d
         WHERE (n.scope,n.id)=(d.scope,d.id) AND NOT n.retired AND d.source=ANY(%s)""", (previous[role],))
     for kind, rows in data.items():
@@ -31,7 +34,7 @@ def seed(conn, scope, role):
             code = row["code"]
             layer = {"policies": "business", "profile": "enterprise", "services": "enterprise"}.get(
                 kind, "operational")
-            text = "ACB " + kind + " " + " · ".join(f"{k}: {v}" for k, v in row.items())
+            text = "SPD Bank " + kind + " " + " · ".join(f"{k}: {v}" for k, v in row.items())
             ref = ingest(conn, scope, source=edition, layer=layer, record_key=code, version="1",
                          location=f"edition://{edition}/{kind}/{code}", text=text, required=[grant])
             sources[code] = ref["id"]

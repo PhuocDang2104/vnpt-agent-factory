@@ -7,6 +7,7 @@
 - Sau khi duyệt bảng, quy tắc quá 7 ngày tạo 3 bản nháp Gmail và 3 tin Teams trên bộ mẫu ban đầu. MH-4874 vừa tròn 7 ngày được loại. Chỉ ghi biên nhận mô phỏng sau khi duyệt từng tin. Không đánh giá khoản vay hay gửi thư ra ngoài. Pip hỗ trợ đổi ngưỡng và bật hoặc tắt nhắc việc. Lịch 08:00 HKT dừng tại bước duyệt.
 - Trên phuoc-web-vm, 141 kiểm thử hợp đồng của năm tệp liên quan và 569 kiểm thử frontend qua. TypeScript, ESLint, Ruff và bản dựng Vite qua. PostgreSQL 17 riêng xác nhận bốn lượt duyệt đồng thời chỉ tạo một biên nhận. Kiểm tra phát lại, đổi nguồn, từ chối phiên bản cũ và tách tài khoản.
 - Hai ca Playwright Canvas qua trên bản thử với PostgreSQL riêng, gồm bàn phím, EN, VI, giảm chuyển động, chỉnh nhắc việc, lịch, duyệt và lịch sử. Bốn ca Tutorial qua ở 320 px, 1280 px và chiều rộng máy tính mặc định, gồm chuyển giao từ Evelyn sang Pip, ráp node, chạy thử và quay lại. Tutorial dùng ba hồ sơ mẫu, không ghi vào tài khoản.
+- Bộ tài liệu mẫu SPD có mã ấn bản riêng cho ba vai trò. Lần triển khai đầu phát hiện xung đột phiên bản trước khi chuyển bản chạy. Giữ nguyên bằng chứng cũ và loại các ấn bản trước khỏi truy xuất hiện hành.
 - Xem hợp đồng tại [spd-mortgage.md](../contracts/spd-mortgage.md). Ảnh nghiệm thu nằm ngoài Git trong thư mục QA trên máy chủ, gồm SPD-Canvas, SPD-Sheet, SPD-Evidence, SPD-Drafts, SPD-Mobile, SPD-Recorder và SPD-Tutorial.
 
 ## Tutorial · Chạy mẫu và hỏi Pip trên Canvas · 03/01/2027
