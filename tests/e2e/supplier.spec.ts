@@ -457,6 +457,8 @@ test('Tracker stores an AI node with a private library copy and preserves its co
   await node.click({button:'right'})
   await expect(panel.locator('[data-port="in"]')).toContainText('Ariba contracts')
   await expect(panel.locator('[data-port="out"]')).toContainText('Match records')
+  await expect(page.locator('.inspected-step .supplier-tile')).toHaveAttribute('data-node','extract')
+  await page.locator('.supplier-tile[data-node="send"]').click({trial:true, timeout:5000})
   await panel.getByLabel('Prompt',{exact:true}).fill('Return one synthetic contract ID per row.')
   await panel.getByLabel('Preferred model').selectOption('qwen-plus')
   await panel.getByRole('button',{name:'Apply to node'}).click()
@@ -527,9 +529,11 @@ test('Tracker right-click, disable, delete and remove HITL round-trip through dr
   await keys('Control+y')
   await expect(node('extract')).toHaveCount(0)
   const board=page.locator('.supplier-board')
-  await board.click({position:{x:72,y:72}})
+  // Leave space for Ariba at the top left when the graph fits the full board.
+  const blank = {x:490,y:56}
+  await board.click({position:blank})
   await expect(board.locator('.canvas-actions')).toHaveCount(0)
-  await board.click({position:{x:72,y:72},button:'right'})
+  await board.click({position:blank,button:'right'})
   await expect(board.locator('.canvas-actions')).toBeVisible()
   await shot(page,'canvas-actions')
   await board.locator('.canvas-actions').getByRole('button',{name:/Undo/}).click()

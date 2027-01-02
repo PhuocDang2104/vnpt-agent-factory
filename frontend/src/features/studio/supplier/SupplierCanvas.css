@@ -68,6 +68,10 @@
   border-color: var(--tint);
 }
 .supplier-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 5px }
+.supplier-board .inspected-step .supplier-tile {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
 .supplier-tile.dragging { cursor: grabbing }
 .supplier-symbol {
   display: grid;
@@ -325,6 +329,10 @@
 .wire-warning button {color:var(--primary);font-size:13px;white-space:nowrap;font-weight:600}
 @container tracker (width > 1090px) {
   .supplier-canvas[data-skills=true] .supplier-board { right:345px }
+}
+/* Keep the graph in view while comparing a step with its neighbors. */
+@container tracker (width >= 1110px) {
+  .supplier-board:has(~ .supplier-inspector) { right: 388px }
 }
 @container tracker (width < 720px) {
   .tracker-skills {max-height:calc(100% - 28px)}

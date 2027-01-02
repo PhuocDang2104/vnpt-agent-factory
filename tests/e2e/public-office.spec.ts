@@ -585,7 +585,12 @@ test('Pip Factory tasks reuse the native tools and open an editable request with
   await feature.first().press('Enter')
   await expect(page.locator('.pip-task-toggle').first()).toBeFocused()
   const prompt = await page.locator('.pip-prompt p').innerText()
-  await page.getByRole('button',{name:'Create agent with Pip'}).click()
+  const create = page.getByRole('button',{name:'Create agent with Pip'})
+  await expect(create).toBeEnabled()
+  // The guide checks the built-in example before offering an editable brief.
+  expect(posts).toEqual(['/api/pa/learn/recommendation'])
+  posts.length = 0
+  await create.click()
   const box = page.locator('.pa-conversation .pip-chat-compose textarea')
   await expect(box).toHaveValue(prompt)
   await expect(box).toBeEditable()

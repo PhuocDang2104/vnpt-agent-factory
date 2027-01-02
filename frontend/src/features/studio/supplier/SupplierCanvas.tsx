@@ -319,6 +319,7 @@ export function SupplierCanvas({
     const measured={width:pill?212:stacked?54:78,height:stacked?54:78}
     const common={
       id, type:'supplier' as const, position:drag?.id===id?drag.position:position,
+      className: !skills && inspect===id ? 'inspected-step' : undefined,
       ...measured, measured,
     }
     if(isReview(id)){
