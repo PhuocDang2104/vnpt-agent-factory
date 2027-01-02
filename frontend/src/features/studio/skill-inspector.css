@@ -75,3 +75,19 @@
   .studio .skill-inspector :is(input,textarea,select) { font-size: 16px }
   .studio .supplier-inspector:has(.skill-inspector) { padding: 14px; max-width: calc(100% - 20px); right: 10px }
 }
+.skill-formula, .skill-prompt { display:grid; gap:7px; min-width:0 }
+.skill-formula {
+  padding:12px; border:1px solid color-mix(in srgb,var(--primary) 15%,var(--edge));
+  border-radius:12px; margin-bottom:14px; background:color-mix(in srgb,var(--primary) 4%,var(--surface));
+}
+.skill-formula code { font:550 12px/1.5 ui-monospace,monospace; color:var(--primary); white-space:normal }
+.skill-formula span { color:var(--sub); font-size:12px }
+.skill-formula b { font-size:12px; font-weight:560 }
+.skill-prompt strong button {
+  margin-left:auto; display:inline-flex; align-items:center; gap:4px; color:var(--primary);
+  font-size:12px; padding:4px 8px; border-radius:7px; background:color-mix(in srgb,var(--primary) 8%,var(--surface));
+}
+.skill-prompt strong button:hover:enabled { background:var(--hover) }
+.skill-inspector .skill-prompt strong button svg { width:13px; height:13px; color:currentColor }
+.studio .skill-inspector textarea.skill-prompt-copy { field-sizing:content; resize:none; white-space:pre-wrap; overflow-wrap:anywhere; max-height:12em; overflow:auto; padding:10px 12px; background:var(--board); border:1px solid var(--edge); border-radius:10px; user-select:text }
+.skill-prompt [role="alert"] { color:var(--danger,#c32f52) }

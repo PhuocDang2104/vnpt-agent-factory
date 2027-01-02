@@ -1,3 +1,5 @@
+import { AnalysisError, replayAnalysis } from './rankAnalysis'
+import { upgradeProfile } from './skillTasks'
 import { CanvasWindow } from './RankSheet'
 import { productTourEnabled } from './deployment'
 import { chatFields, chatId, chatOutput } from './tour/requests'
@@ -205,7 +207,8 @@ export function Workflows(props: Props) {
 
 function snapshot(graph: Graph): Graph {
   return {
-    nodes: graph.nodes.map(({ id, position, data }) => ({ id, position, data, type: 'skill' })),
+    nodes: graph.nodes.map(({ id, position, data }) => ({ id, position, type:'skill',
+      data:data.profile ? {...data,profile:upgradeProfile(data.skill,data.text,data.profile)} : data })),
     edges: graph.edges.map(({ source, target }) => wire(source, target)),
   }
 }
@@ -300,7 +303,7 @@ function Editor({
     }
     if(result?.waiting===review.node)return
     try {
-      const restored=evaluate(review.graph,review.context,desk.bank?.policies,review.approved,review.apify,review.recordings)
+      const restored=evaluate(review.graph,review.context,desk.bank?.policies,review.approved,review.apify,review.recordings,undefined,replayAnalysis(review.analysis))
       if(restored.waiting!==review.node)return
       finish(restored)
       advance(restored.order.length)
@@ -516,7 +519,9 @@ function Editor({
     setIntake(undefined)
     const active=tourSample ? defaults() : currentRequestWorkflow(desk,graph)
     if(active!==graph && !equal(snapshot(active),snapshot(graph))) set(active)
-    const outcome = await ops.runCanvas(desk,snapshot(active),edit,table)
+    let outcome
+    try { outcome = await ops.runCanvas(desk,snapshot(active),edit,table) }
+    catch (e) { if(e instanceof AnalysisError)return fail(e.message); throw e }
     if (!outcome) return fail(t('Chưa ghi được kết quả. Kiểm tra kết nối và chạy lại.','Could not save this run. Check your connection and run again.'))
     const output = outcome.result
     markDeclined('')
@@ -884,7 +889,7 @@ function Editor({
             ) : (
               <div className="flow-scroll" key={selected}>
                 {current && (
-                  <SkillInspector id={current.id} title={title(current)} icon={<Glyph skill={current.data.skill}/>}
+                  <SkillInspector id={current.id} title={title(current)} icon={current.data.text==='@pulse'||current.data.text==='@call-rank'?<Trophy/>:current.data.text==='@rubric'?<ListChecks/>:<Glyph skill={current.data.skill}/>}
                     edges={diagram.edges} label={id => title(graph.nodes.find(n => n.id === id)!)}
                     source={isSource(current.data.skill)} terminal={current.data.skill==='output'}
                     disabled={blocked} disconnect={wiring.disconnect} data={portable(current.data)}
@@ -892,7 +897,7 @@ function Editor({
                     description={current.data.skill==='apify' ? t('Chọn nguồn bài đăng cho bước này.', 'Select a feed for this step.')
                       : current.data.text==='@verify-posts' ? t('Đối chiếu mã và liên kết nguồn. Dừng nếu có nội dung mâu thuẫn.', 'Check post IDs and links. Stop on conflicting evidence.')
                       : current.data.text==='@verify-calls' ? t('Kiểm tra mã, định dạng và lời thoại từng cuộc gọi.', 'Verify each call ID, format and transcript.')
-                      : current.data.text==='@pulse' ? t('Ghép tóm tắt và cảm xúc theo bài đăng, rồi tính điểm từng nhà cung cấp.', 'Match summaries and sentiment by post, then score each supplier.')
+                      : current.data.text==='@pulse' ? t('Ghép tóm tắt và cảm xúc theo liên kết bài đăng. Xếp hạng theo điểm giảm dần, rồi theo tên nếu bằng điểm.', 'Match each summary to its sentiment by post link. Rank suppliers by score, breaking ties by name.')
                       : current.data.text==='@call-rank' ? t('Cộng điểm theo bốn tiêu chí, ghép tóm tắt và cảm xúc theo mã cuộc gọi.', 'Score the four checks and match summaries and tone by call ID.')
                       : current.data.text==='@rubric' ? t('Kiểm tra việc ghi nhận, nhận trách nhiệm, hẹn giờ và xác nhận.', 'Check acknowledgement, ownership, deadline and confirmation.')
                       : current.data.text==='@library' ? t('Đọc các bản ghi thuộc tài khoản của bạn.', 'Read the recordings assigned to your account.')

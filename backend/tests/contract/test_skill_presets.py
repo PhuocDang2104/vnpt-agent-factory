@@ -42,3 +42,22 @@ def test_preset_and_draft_reuse_the_same_bounded_profile():
 def test_workspace_rejects_non_portable_settings(bad):
     with pytest.raises(ValidationError):
         change(presets=[item(**bad)])
+
+@pytest.mark.parametrize("skill,mode,model", [
+    ("merge", "@pulse", "kimi-pro"), ("merge", "@rubric", "qwen-flash"),
+    ("merge", "", "auto"), ("conversationSummary", "@calls", "nemotron-super"),
+    ("sentiment", "@posts", "qwen-plus"), ("informationExtraction", "", "qwen-asr"),
+])
+def test_task_boundaries_on_drafts_and_saved_skills(skill, mode, model):
+    profile = {"model": model, "prompt": "Inspect evidence"}
+    with pytest.raises(ValidationError):
+        change(presets=[item(skill=skill, value=mode, profile=profile)])
+    with pytest.raises(ValidationError):
+        from factory.application.ports.studio import NodeData
+        NodeData(skill=skill, text=mode, profile=profile)
+
+
+def test_rank_node_preset_profiles():
+    profile = {"model": "nemotron-super", "prompt": "Explain the evidence."}
+    for mode in ("@pulse", "@call-rank"):
+        change(presets=[item(skill="merge", value=mode, profile=profile)])

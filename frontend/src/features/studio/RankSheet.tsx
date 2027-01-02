@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUpRight, CheckCircle2, ChevronRight, Download, FileSpreadsheet, X } from 'lucide-react'
 import { checks, coachingExample, type Rank } from './ranking'
+import { pointsPerCheck, prior } from './scoreRules'
 import { useLanguage } from './language'
 import { account } from './shared'
 import './rank-sheet.css'
@@ -38,9 +39,10 @@ function AudioClip({id}:{id:string}) {
 function download(rows:Rank[],vi:boolean) {
   const values=rows.map((row,i)=>[i+1,row.name,row.score,...(row.type==='call'?
     [row.topic,row.tone,row.summary,...row.flags.split(''),coachingExample(row.flags,vi)??'']:
-    [row.mentions.length,row.mentions.map(m=>m.tone).join(' / '),row.mentions.map(m=>m.summary).join(' / '),row.mentions.map(m=>location.origin+m.path).join(' ')])])
+    [row.mentions.length,row.mentions.map(m=>m.tone).join(' / '),row.mentions.map(m=>m.summary).join(' / '),row.mentions.map(m=>location.origin+m.path).join(' ')]),
+    row.insight??'',row.methods?.join(' / ')??''])
   const headings=rows[0].type==='call'?['Call','Score','Topic','Sentiment','Summary',...checks.map(c=>c.name),'Practice example']:['Supplier','Score','Posts','Sentiments','Summary','Sources']
-  const csv=[['Rank',...headings],...values].map(cols=>cols.map(value=>{
+  const csv=[['Rank',...headings,'AI insight','Analysis methods'],...values].map(cols=>cols.map(value=>{
     const cell=String(value)
     return '"'+(/^[\s]*[=+@-]/.test(cell)?"'":"")+cell.replaceAll('"','""')+'"'
   }).join(',')).join('\r\n')
@@ -49,6 +51,20 @@ function download(rows:Rank[],vi:boolean) {
   a.download=rows[0].type+'-ranking.csv'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+
+function Breakdown({row}:{row:Rank}) {
+  const {t}=useLanguage()
+  const count=(tone:string)=>row.type==='supplier'?row.mentions.filter(m=>m.tone===tone).length:0
+  const passed=row.type==='call'?[...row.flags].filter(flag=>flag==='1').length:0
+  return <details className="rank-breakdown">
+    <summary>{t('Cách tính điểm','Score breakdown')} · {row.score}/100</summary>
+    {row.type==='call' ? <code>{pointsPerCheck} × {passed} = {row.score}</code> : <>
+      <small>{count('Positive')} {t('tích cực','positive')} · {count('Negative')} {t('tiêu cực','negative')} · {count('Neutral')} {t('trung lập','neutral')}</small>
+      <code>round(50 + 50 × ({count('Positive')} − {count('Negative')}) / ({row.mentions.length} + {prior})) = {row.score}</code>
+    </>}
+    {row.methods?.map(m=><small key={m}>{m}</small>)}
+  </details>
 }
 
 export function RankSheet({title,rows,close,at,provenance}:{title:string;rows:Rank[];close:()=>void;at:number;provenance:string}) {
@@ -89,6 +105,10 @@ export function RankSheet({title,rows,close,at,provenance}:{title:string;rows:Ra
       <section key={selected.name} className="rank-evidence">
         <small>{t('Chi tiết','Evidence')} · {active+1} / {rows.length}</small>
         <h2>{selected.name}</h2>
+        <Breakdown row={selected}/>
+        {selected.insight && <p className="rank-insight"><strong>{t('Nhận xét AI','AI insight')}</strong><br/>{selected.insight}</p>}
+        {selected.methods?.some(m=>m.endsWith('Sample rules')) &&
+          <p className="rank-verify">{t('Một số bước dùng quy tắc mẫu do model không khả dụng.','Some steps used sample rules because model analysis was unavailable.')}</p>}
         {selected.type==='call'?<>
           {selected.playable&&<AudioClip key={selected.name} id={selected.name}/>}
           <p>{selected.summary}</p>

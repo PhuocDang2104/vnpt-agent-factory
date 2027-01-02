@@ -1,5 +1,13 @@
 # Nghiệm thu ATOMS
 
+## Prompt, model theo tác vụ và điểm xếp hạng · 02/01/2027
+
+- Trên Canvas, mở Rank suppliers hoặc Score calls để xem công thức, ví dụ và prompt mặc định. Edit mở chế độ sửa. Reset khôi phục mẫu, Cancel bỏ thay đổi và Apply to node cập nhật riêng bước đang chọn. Thư viện giữ prompt, model và loại bước khi tái sử dụng.
+- Supplier Pulse ghép theo liên kết bài đăng và cộng hai quan sát trung lập vào mẫu. Ba bài tích cực, một tiêu cực và một trung lập cho 64/100. Call Review chấm 25 điểm cho mỗi dấu hiệu đạt trong lời thoại mẫu. Ba dấu hiệu cho 75/100. Cảm xúc không quyết định điểm cuộc gọi.
+- Hai workflow mẫu dùng model cho tóm tắt, nhãn cảm xúc và nhận xét. Bảng chi tiết hiển thị phép tính từng dòng và cách phân tích. Auto báo rõ khi dùng quy tắc mẫu. Bước chỉ định model dừng khi không có phản hồi hợp lệ. Các node kiểm tra nguồn và đối chiếu tiêu chí giữ quy tắc cố định. Các bước chỉ lưu thiết kế được ghi chú trong bảng cấu hình.
+- Trên phuoc-web-vm, 567 kiểm thử Vitest và 137 kiểm thử backend theo nhóm đã qua. Bộ backend trong image kiểm thử cơ bản cũng qua 111 ca có phần giao với nhóm trên. Các ca mới kiểm tra từ chối model sai loại, thiếu kết quả, gắn đúng mã nguồn, lỗi model và tiếp tục sau duyệt mà không phân tích lại.
+- Gọi thử adapter trên hai câu tổng hợp. Kimi K3.1 Pro và Qwen 3.7 Plus đều trả đủ hai tóm tắt. Qwen 3.8 Flash và NVIDIA Nemotron 3 Super đều trả đúng nhãn Positive và Negative theo thứ tự. Đây là kiểm tra tích hợp, chưa đo độ chính xác trên tập độc lập.
+
 ## Skills & tools và cấu hình từng node · 02/01/2027
 
 - Thư viện phân 32 công cụ vào Sources, Processing và Intelligence. Mục Skill set mở các quy trình gợi ý. Kiểm tra tìm kiếm tiếng Việt và tiếng Anh, sao chép OCR, tạo bộ kỹ năng và đưa bộ đó vào Query.

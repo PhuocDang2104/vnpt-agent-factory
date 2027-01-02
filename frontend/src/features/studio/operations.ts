@@ -1,3 +1,4 @@
+import { prepareAnalysis, replayAnalysis, type Analysis } from './rankAnalysis'
 import { NodeLog } from './runtimeTrace'
 import { registerOf, registerLines } from './manualRegister'
 import { guidePreview, productTourEnabled } from './deployment'
@@ -61,6 +62,7 @@ export type Receipt = {
   next: string
 }
 export type PendingReview = {
+  analysis?:Analysis
   traceRun?:string
   apify?: string[]
   recordings?: string[]
@@ -92,7 +94,7 @@ function waitingReceipt(receipt:Receipt, review:PendingReview):Receipt {
 
 // Running the visible draft writes one receipt. Only Apply changes the graph
 // used for scheduled execution and handoffs.
-export function executeCanvas(desk: Desk, state: RecordState, graph: Graph, now: number, table?:ReportTable, board?:TenderEdition, recordings?:string[]) {
+export function executeCanvas(desk: Desk, state: RecordState, graph: Graph, now: number, table?:ReportTable, board?:TenderEdition, recordings?:string[], analysis?:Analysis) {
   const log=new NodeLog(!!table || !!registerOf(graph))
   const base = { at: now, version: desk.version, trigger: 'Canvas', action: state.settings.action, next: '' }
   try {
@@ -104,9 +106,10 @@ export function executeCanvas(desk: Desk, state: RecordState, graph: Graph, now:
     }
     else if(needsInput(desk.session.skills)||needsInput(graph.nodes.map(n=>n.data.skill)))throw Error('Review the input before running.')
     const output = table ? {lines:reportLines(table),summary:'Report · '+table.columns.length+' columns'} : operationResult(desk,state,undefined,graph)
-    const result = evaluate(graph, output.lines, desk.bank?.policies, [], board?.lines, recordings,log)
+    const result = evaluate(graph, output.lines, desk.bank?.policies, [], board?.lines, recordings,log,replayAnalysis(analysis))
     const pendingReview = checkpoint(desk,graph,output.lines,state.seen,'Canvas',result)
     if(pendingReview && board) pendingReview.apify=board.lines
+    if(pendingReview && analysis) pendingReview.analysis=analysis
     if(pendingReview && recordings) pendingReview.recordings=recordings
     if(pendingReview&&table)pendingReview.table=table
     const receipt: Receipt = {
@@ -431,7 +434,7 @@ export function summarizeRecords(desk: Desk, saved: unknown) {
   }
 }
 
-type Editions = Map<string, Bank['feeds']> & {board?: TenderEdition; recordings?:string[]}
+type Editions = Map<string, Bank['feeds']> & {board?: TenderEdition; recordings?:string[]; analyses?: Map<string,{graph:Graph; answers:Analysis}>}
 
 // Keep asynchronous reads outside the atomic deadline and history update.
 export async function collectForRun(desks: Desk[], records: Registry, id: string) {
@@ -441,6 +444,14 @@ export async function collectForRun(desks: Desk[], records: Registry, id: string
     const graph = state.workflow ?? defaultWorkflow(desk, state)
     feeds.recordings ??= await collectRecordings(graph)
     if (!feeds.board && graph.nodes.some(n => n.data.skill === 'apify')) feeds.board = await collectBoard()
+    if (!state.pendingReview && (feeds.board || feeds.recordings)) {
+      if (lockedRules(desk.session)) checkWorker(graph)
+      const answers=await prepareAnalysis({graph,board:feeds.board?.lines,recordings:feeds.recordings})
+      if(answers){
+        feeds.analyses??=new Map()
+        feeds.analyses.set(desk.id,{graph,answers})
+      }
+    }
     const action = bankAction(desk.id)
     if (!desk.bank || (action !== 'signals' && action !== 'banking') || records[desk.id]?.settings.source.trim()) continue
     feeds.set(desk.id, await collectEdition(action, desk.bank.profile[0].asOf))
@@ -490,8 +501,11 @@ export function execute(
     if(!flow)log.begin('operation','operation',input??[settings.source],[],action,settings.keywords)
     const output = operationResult(resolved, state, input, flow)
     if(!flow)log.end(output.lines)
-    const execution = flow && evaluate(flow, output.lines, desk.bank?.policies, [], board?.lines, editions?.recordings, log)
+    const analysis=editions?.analyses?.get(desk.id)
+    if(analysis && !equal(flow,analysis.graph))throw Error('Reopen the updated agent.')
+    const execution = flow && evaluate(flow, output.lines, desk.bank?.policies, [], board?.lines, editions?.recordings, log, replayAnalysis(analysis?.answers))
     const pendingReview = execution && flow && checkpoint(desk,flow,output.lines,output.seen,trigger,execution)
+    if (pendingReview && analysis) pendingReview.analysis = analysis.answers
     if (pendingReview && board) pendingReview.apify = board.lines
     if (pendingReview && editions?.recordings) pendingReview.recordings=editions.recordings
     input = execution ? execution.lines : output.lines
@@ -523,8 +537,16 @@ export function execute(
 
 // Re-evaluate the pure steps against the captured input only. A new gate
 // always gets a fresh ID, including two gates in the same graph.
+export function assertReviewCurrent(desk:Desk, review:PendingReview) {
+  const {graph,node,context,version}=review
+  const before=evaluate(graph,context,desk.bank?.policies,review.approved,review.apify,review.recordings,undefined,replayAnalysis(review.analysis))
+  if(version!==desk.version || before.waiting!==node || !equal(before.values[node],review.rows) ||
+    !canApproveStep(review.table,graph) || review.table && !equal(reportLines(review.table),context))
+    throw Error('The task changed. Decline this review and run again.')
+}
+
 export function decideReview(desks:Desk[], records:Registry, id:string, token:string, approve:boolean,
-  now:number, editions?:Editions) {
+  now:number, editions?:Editions, resumed?:Analysis) {
   const state=records[id], review=state?.pendingReview
   const desk=desks.find(d=>d.id===id)
   if(!desk || !review || review.id!==token) throw Error('This review is no longer current.')
@@ -533,13 +555,11 @@ export function decideReview(desks:Desk[], records:Registry, id:string, token:st
   const approved=[...review.approved,node]
   let result: ReturnType<typeof evaluate>|undefined
   if(approve){
-    const before=evaluate(graph,context,desk.bank?.policies,review.approved,review.apify,review.recordings)
-    if(version!==desk.version || before.waiting!==node || !equal(before.values[node],review.rows) ||
-      !canApproveStep(review.table,graph) || review.table && !equal(reportLines(review.table),context))
-      throw Error('The task changed. Decline this review and run again.')
-    result=evaluate(graph,context,desk.bank?.policies,approved,review.apify,review.recordings,log)
+    assertReviewCurrent(desk,review)
+    result=evaluate(graph,context,desk.bank?.policies,approved,review.apify,review.recordings,log,replayAnalysis(resumed??review.analysis))
   }
   const pendingReview=result && checkpoint(desk,graph,context,review.seen,trigger,result,approved)
+  if(pendingReview && (resumed||review.analysis))pendingReview.analysis=resumed??review.analysis
   if(pendingReview && review.apify) pendingReview.apify = review.apify
   if(pendingReview && review.recordings)pendingReview.recordings=review.recordings
   const next=approve && !pendingReview && trigger!=='Canvas' ? state.settings.next : ''

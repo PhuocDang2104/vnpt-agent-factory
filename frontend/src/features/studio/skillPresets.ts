@@ -1,20 +1,12 @@
 import { channelSkill, isChannel, type Channel } from './aiSkills'
-import { catalog, modelSkill, type Skill, type Block } from './pipeline'
+import { catalog, type Skill, type Block } from './pipeline'
 import { validRecipe, type Recipe } from './recipes'
 import type { ReportRule } from './inputReport'
 import { processors, type NodeId, type Config } from './supplier/types'
 import { addLooseSkill } from './workflowConnections'
 
-export const modelNames = {
-  'qwen-plus': 'Qwen 3.7 Plus',
-  'qwen-flash': 'Qwen 3.8 Flash',
-  'qwen-asr': 'Qwen ASR Flash',
-  'qwen-tts': 'Qwen TTS Flash',
-  'kimi-pro': 'Kimi K3.1 Pro',
-  'nemotron-super': 'NVIDIA Nemotron 3 Super',
-}
-export type ModelKey = keyof typeof modelNames
-export type SkillProfile = { model: ModelKey | 'auto'; prompt: string }
+import { modelOptions, type SkillProfile } from './skillTasks'
+export { modelNames, modelOptions, type SkillProfile, type ModelKey } from './skillTasks'
 export type PresetData = {
   skill?: Skill
   tracker?: NodeId
@@ -32,15 +24,6 @@ const modes = new Set(['@posts','@calls','@recordings','@library','@rubric','@ve
 export const isBranchMode = (value?:string) => !!value && modes.has(value)
 const textSettings = new Set(['filter','limit','apify','model','hitl','smartbotReply','smartbotNotify'])
 const trackerSkills = new Set(['ariba','risk','suppliers','mail','join','filter','sheet','gmail','send',...processors])
-
-export function modelOptions(skill?: Skill): ModelKey[] {
-  if (skill === 'stt') return ['qwen-asr']
-  if (skill === 'tts') return ['qwen-tts']
-  if (skill === 'vision' || skill === 'ocr' || skill === 'imageInput' || skill === 'documentInput') return ['qwen-flash','qwen-plus']
-  if (skill && skill !== 'vnSocial' && (modelSkill(skill) || skill === 'smartbotReply' || skill === 'smartbotNotify'))
-    return ['qwen-plus','qwen-flash','kimi-pro','nemotron-super']
-  return []
-}
 
 export function portable(data: Block['data']): PresetData {
   const {skill, profile, channel, recipe, text, reportRules} = data
@@ -96,8 +79,8 @@ export function validPreset(p: Preset): boolean {
   if (p.reportRules && (p.skill !== 'tableReport' || !Array.isArray(p.reportRules))) return false
   if (p.value !== undefined && (typeof p.value !== 'string' || p.value.length > 6000 ||
       !p.skill || (!textSettings.has(p.skill) && !isBranchMode(p.value)))) return false
-  if (p.profile && (!modelOptions(p.skill).length || typeof p.profile.prompt !== 'string' || p.profile.prompt.length > 2000 ||
-      (p.profile.model !== 'auto' && !modelOptions(p.skill).includes(p.profile.model)))) return false
+  if (p.profile && (!modelOptions(p.skill,p.value).length || typeof p.profile.prompt !== 'string' || p.profile.prompt.length > 2000 ||
+      (p.profile.model !== 'auto' && !modelOptions(p.skill,p.value).includes(p.profile.model)))) return false
   return true
 }
 

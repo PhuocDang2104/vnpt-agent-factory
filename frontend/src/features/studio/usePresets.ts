@@ -3,6 +3,7 @@ import { scoped } from './employee'
 import { account, equal } from './shared'
 import { useLanguage } from './language'
 import { validPreset, type Preset, type PresetData } from './skillPresets'
+import { upgradeProfile } from './skillTasks'
 
 const key = scoped('atoms.skill-presets.v1')
 const changed = 'atoms:presets'
@@ -22,7 +23,8 @@ function snapshot() {
 function parse(raw: ReturnType<typeof snapshot>): Preset[] {
   try {
     const items = typeof raw === 'string' ? JSON.parse(raw) : raw
-    return Array.isArray(items) ? items.filter(validPreset) : []
+    return Array.isArray(items) ? items.map((item:Preset)=>item?.profile ?
+      {...item,profile:upgradeProfile(item.skill,item.value,item.profile)} : item).filter(validPreset) : []
   } catch { return [] }
 }
 export function usePresets() {

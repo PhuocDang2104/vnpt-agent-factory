@@ -459,6 +459,7 @@ test('Tracker stores an AI node with a private library copy and preserves its co
   await expect(panel.locator('[data-port="out"]')).toContainText('Match records')
   await expect(page.locator('.inspected-step .supplier-tile')).toHaveAttribute('data-node','extract')
   await page.locator('.supplier-tile[data-node="send"]').click({trial:true, timeout:5000})
+  await panel.getByRole('button',{name:'Edit',exact:true}).click()
   await panel.getByLabel('Prompt',{exact:true}).fill('Return one synthetic contract ID per row.')
   await panel.getByLabel('Preferred model').selectOption('qwen-plus')
   await panel.getByRole('button',{name:'Apply to node'}).click()

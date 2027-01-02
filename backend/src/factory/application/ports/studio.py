@@ -71,12 +71,16 @@ class Bundle(Model):
 NodeSkill = Native | Literal["operation", "output", "recipe", "context", "tableStep"]
 
 
+REASONING_MODELS = ("qwen-plus", "kimi-pro")
+DECISION_MODELS = ("qwen-flash", "nemotron-super")
+
+
 class SkillProfile(Model):
-    """Design preferences only. No endpoint, credentials or execution authority."""
+    """No endpoint, credentials or authority to change a formula or approve a task."""
     prompt: str = Field(max_length=2000)
     model: Literal["auto", "qwen-plus", "qwen-flash", "qwen-asr", "qwen-tts", "kimi-pro", "nemotron-super"]
 
-    def check_skill(self, skill: str | None):
+    def check_skill(self, skill: str | None, mode: str | None = None):
         models = {
             "stt": {"qwen-asr"},
             "tts": {"qwen-tts"},
@@ -86,8 +90,9 @@ class SkillProfile(Model):
             "documentInput": {"qwen-flash", "qwen-plus"},
         }
         text = {"analyze", "model", "tableReport", "conversationSummary", "informationExtraction",
-                "documentSummary", "sentiment", "smartbotRag", "smartbotReply", "smartbotNotify"}
-        valid = {"qwen-plus", "qwen-flash", "kimi-pro", "nemotron-super"} if skill in text else models.get(skill)
+                "documentSummary", "smartbotRag", "smartbotReply", "smartbotNotify"}
+        decision = skill == "sentiment" or skill == "merge" and mode in {"@pulse", "@call-rank"}
+        valid = DECISION_MODELS if decision else REASONING_MODELS if skill in text else models.get(skill)
         if not valid or self.model != "auto" and self.model not in valid:
             raise ValueError("Incompatible model for skill")
 
@@ -106,7 +111,7 @@ class NodeData(Model):
     @model_validator(mode="after")
     def compatible(self):
         if self.profile:
-            self.profile.check_skill(self.skill)
+            self.profile.check_skill(self.skill, self.text)
         return self
 
 
@@ -176,7 +181,7 @@ class SavedSkill(Model):
         if (self.skill is None) == (self.tracker is None) or not self.name.strip():
             raise ValueError("Choose one named skill")
         if self.profile:
-            self.profile.check_skill(self.skill)
+            self.profile.check_skill(self.skill, self.value)
         if self.filters and self.tracker != "filter" or self.reminder and self.tracker != "gmail":
             raise ValueError("Tracker settings must match the step")
         if self.recipe and (self.recipe.base or "recipe") != self.skill or self.skill == "recipe" and not self.recipe:
@@ -466,7 +471,13 @@ class ReportTable(Model):
         return self
 
 
+class AnalysisBatch(Model):
+    model: Literal["qwen-plus", "qwen-flash", "kimi-pro", "nemotron-super", "sample"]
+    values: list[Annotated[str, Field(max_length=360)]] = Field(max_length=24)
+
+
 class PendingReview(Model):
+    analysis: dict[Key, AnalysisBatch] | None = Field(default=None, max_length=12, exclude_if=lambda v: v is None)
     traceRun: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
     recordings: list[Content] | None = Field(default=None, max_length=30)
     apify: list[Content] | None = Field(default=None, max_length=50)

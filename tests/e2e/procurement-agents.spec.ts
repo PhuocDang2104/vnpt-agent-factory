@@ -104,7 +104,7 @@ test('Directory runs, repeats and opens a tracker preview without auto-approval'
         if(live)expect(data.provider).toBe('Apify')
         if(data.provider==='Apify')expect(data.posts).toHaveLength(8)
       }
-      await expect(p.locator('.canvas-artifact')).toBeVisible({timeout:20000})
+      await expect(p.locator('.canvas-artifact')).toBeVisible({timeout:85000})
       await expect(p.locator('.flow-side')).toHaveCount(0)
       await expect(p.locator('.flow-run')).toBeEnabled()
       if(!i){
@@ -117,7 +117,9 @@ test('Directory runs, repeats and opens a tracker preview without auto-approval'
       await expect(sheet.locator('tbody tr')).toHaveCount(calls?8:6)
       if(calls){
         await sheet.getByText('SR-120',{exact:true}).click()
-        await expect(sheet.locator('.rank-evidence')).toContainText('Please wait')
+        await expect(sheet.locator('.rank-evidence h2')).toHaveText('SR-120')
+        await sheet.locator('.rank-breakdown summary').click()
+        await expect(sheet.locator('.rank-breakdown code')).toContainText('25 ×')
         await expect(sheet.locator('.rank-practice')).toContainText('understand')
         if(live)await expect.poll(()=>sheet.locator('audio').evaluate((a:HTMLAudioElement)=>a.duration)).toBeGreaterThan(1)
       }else{

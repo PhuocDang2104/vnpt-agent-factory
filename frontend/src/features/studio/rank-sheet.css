@@ -42,6 +42,11 @@ dialog.rank-window{margin:auto;border:1px solid #d8e2f0;border-radius:20px;paddi
 .rank-evidence article{margin-top:14px;background:#fff;border:1px solid #dfe7f3;padding:14px;border-radius:12px}
 .rank-evidence a{color:#2057da;text-decoration:none;font-weight:600}
 .rank-evidence p{margin:10px 0}
+.rank-evidence .rank-insight{padding:12px 14px;background:#eef3ff;color:#23385c;border-radius:12px;overflow-wrap:anywhere}
+.rank-insight strong{color:#234abd;font-size:12px}
+.rank-breakdown{margin:0 0 12px;font-size:13px}
+.rank-breakdown summary{cursor:pointer;color:#234abb;font-weight:600}
+.rank-breakdown code{display:block;overflow-wrap:anywhere;margin:6px 0;font-size:12px}
 .rank-verify{color:#935004}
 .rank-check{color:#90500d;padding:6px 0}
 .rank-check[data-met=true]{color:#057453}

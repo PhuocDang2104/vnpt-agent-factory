@@ -31,6 +31,7 @@ TTS = "qwen/qwen-audio-3.1-tts-flash"
 EMBEDDING = "qwen/qwen3-embedding-8b"
 VISION = OCR = "qwen/qwen3.7-plus"
 FAST_OCR = "qwen/qwen3.8-flash"
+NEMOTRON = "nvidia/nemotron-3-super-120b-a12b"
 DEEPSEEK = "https://api.deepseek.com/chat/completions"
 QWEN = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
 
@@ -118,11 +119,13 @@ def planning_options(model):
     return dict(provider=dict(require_parameters=True, allow_fallbacks=False), reasoning=dict(effort="low"))
 
 
-def key_for(model):
+def key_for(model, *, analysis=False):
     if model == SOL and (verification_model() == SOL or pip_model() == SOL):
         name = "OPENAI_API_KEY"
     elif model == REASONER:
         name = "SCNETAI_API_KEY"
+    elif analysis and model in (FAST_OCR, NEMOTRON):
+        name = "OPENROUTER_API_KEY"
     elif model in {ASR, LIVE, TTS, VISION, EMBEDDING, PLANNER, planning_model(), ocr_model(), pip_model()}:
         name = "OPENROUTER_API_KEY"
     else:
@@ -220,7 +223,7 @@ def chat_request(payload):
             if model != PLANNER:
                 raise ModelConfigurationError("Wrong model for independent verification")
             body["reasoning"] = {"effort": "low"}
-    elif model == VISION:
+    elif model == VISION or (payload.get("_analysis") and model in (FAST_OCR, NEMOTRON)):
         body["reasoning"] = {"enabled": False}
         if any(p.get("type") == "file" for m in messages if isinstance(m["content"], list) for p in m["content"]):
             body["plugins"] = [{"id": "file-parser", "pdf": {"engine": "pdf-text"}}]
@@ -351,7 +354,10 @@ def _send_once(payload, timeout, path):
             return verify_once(payload, key_for(model), timeout)
         if model == PLANNER and verification_model() == SOL:
             raise ModelConfigurationError("Helium is disabled on this QA Recorder")
-        if model not in {REASONER, VISION, PLANNER, planning_model()}:
+        if payload.get("_analysis"):
+            if model not in (VISION, FAST_OCR, NEMOTRON, REASONER) or not isinstance(payload["input"], str):
+                raise ValueError("Invalid analysis route")
+        elif model not in {REASONER, VISION, PLANNER, planning_model()}:
             raise ValueError("Unsupported chat model")
         inputs = payload["input"]
         if isinstance(inputs, list) and any(
@@ -372,7 +378,8 @@ def _send_once(payload, timeout, path):
     kind = "embedding" if path == "embeddings" else "generation"
     with observe("model." + kind, kind, model=model, provider=provider, payload=body,
                  attempt=current_attempt(), fallback=is_fallback()) as record:
-        response = httpx.post(url, headers=key_for(model), timeout=timeout, trust_env=False, json=body)
+        headers = key_for(model, analysis=True) if payload.get("_analysis") else key_for(model)
+        response = httpx.post(url, headers=headers, timeout=timeout, trust_env=False, json=body)
         record["http_status"] = getattr(response, "status_code", None)
         response.raise_for_status()
         try:

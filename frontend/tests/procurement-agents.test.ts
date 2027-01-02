@@ -1,4 +1,7 @@
 import { expect, it } from 'vitest'
+import {prepareAnalysis,replayAnalysis} from '../src/features/studio/rankAnalysis'
+import {supplierScore,callScore} from '../src/features/studio/scoreRules'
+import {activeProfile,modelOptions,upgradeProfile} from '../src/features/studio/skillTasks'
 import { needsConfirmation } from '../src/features/studio/collaboration/commands'
 import { compileEdits, type Edit } from '../src/features/studio/canvasEdits'
 import { selectFeed, readRank, rankRows, recordingLines, coachingExample } from '../src/features/studio/ranking'
@@ -92,6 +95,58 @@ const clips=recordingLines([
   {reference:'SR-118',topic:'Switch',transcript:'The test failed. I understand. I will call by noon. Does that work?',playable:true},
   {reference:'SR-120',topic:'Repair',transcript:'Good. Please wait.',playable:false},
 ])
+it('matches the score examples and restricts each kind of task independently',()=>{
+  expect(supplierScore(3,1,5)).toBe(64)
+  expect(supplierScore(0,0,0)).toBe(50)
+  expect(callScore('1101')).toBe(75)
+  expect(modelOptions('merge','@rubric')).toEqual([])
+  expect(modelOptions('merge','@pulse')).toEqual(['qwen-flash','nemotron-super'])
+  expect(modelOptions('documentSummary','@posts')).toEqual(['qwen-plus','kimi-pro'])
+  expect(modelOptions('stt')).toEqual(['qwen-asr'])
+  expect(modelOptions('tts')).toEqual(['qwen-tts'])
+  expect(modelOptions('ocr')).toEqual(['qwen-flash','qwen-plus'])
+  expect(activeProfile('merge','@pulse')?.prompt).toContain('supplier')
+  expect(upgradeProfile('sentiment','@posts',{model:'kimi-pro',prompt:'Keep me.'})).toEqual({model:'auto',prompt:'Keep me.'})
+})
+it('joins semantic answers by post, keeps scoring local and never shares source paths',async()=>{
+  const inputs:string[]=[]
+  const answers=await prepareAnalysis({graph:pulse,board:posts},async job=>{
+    inputs.push(...job.rows)
+    return {model:job.task==='summary'?'qwen-plus':'qwen-flash',
+      values:job.rows.map(()=>job.task==='sentiment'?'Negative':'Check the delivery time.')}
+  })
+  expect(inputs.join(' ')).not.toMatch(/tenders.html|IT-101/)
+  expect(Object.keys(answers!)).toHaveLength(3)
+  const result=evaluate(pulse,[],undefined,[],posts,[],undefined,replayAnalysis(answers))
+  expect(result.lines.map(l=>readRank(l)?.score).sort()).toEqual([25,33])
+  expect(readRank(result.lines[0])?.insight).toBe('Check the delivery time.')
+})
+it('labels unavailable automatic analysis and stops if a pinned model fails',async()=>{
+  const fail=async()=>{throw Error('unavailable')}
+  const automatic=await prepareAnalysis({graph:pulse,board:posts},fail)
+  const result=evaluate(pulse,[],undefined,[],posts,[],undefined,replayAnalysis(automatic))
+  expect(readRank(result.lines[0])?.methods?.join(' ')).toContain('Sample rules')
+  const graph=structuredClone(pulse)
+  graph.nodes.find(n=>n.id==='ranking')!.data.profile={model:'nemotron-super',prompt:'Review opinions.'}
+  await expect(prepareAnalysis({graph,board:posts},fail)).rejects.toThrow(/Nemotron/)
+})
+it('resumes from the reviewed analysis without changing evidence or making repeat calls',async()=>{
+  const graph=requireApproval(calls,'ranking')
+  const answers=await prepareAnalysis({graph,recordings:clips},async job=>({
+    model:job.task==='summary'?'qwen-plus':'qwen-flash',
+    values:job.rows.map(()=>job.task==='sentiment'?'Negative':'Review the next step.'),
+  }))
+  const desk:Desk={id:'acb-calls',version:1,session:{...starter,id:'acb-calls',kind:'agent'},index:1,title:'Call Review'}
+  const state=initialRecord(desk)
+  const held=executeCanvas(desk,state,graph,100,undefined,undefined,clips,answers)
+  const pendingReview=held.pendingReview!
+  let attempts=0
+  const resumed=await prepareAnalysis({graph,recordings:clips,previous:pendingReview.analysis,approved:[pendingReview.node]},
+    async()=>{attempts++;throw Error()})
+  expect(attempts).toBe(0)
+  expect(resumed).toEqual(answers)
+  expect(()=>decideReview([desk],{[desk.id]:{...state,pendingReview}},desk.id,pendingReview.id,true,110,undefined,resumed)).not.toThrow()
+})
 it('suggests the first concrete missed step, with no corrective script for complete calls',()=>{
   expect(coachingExample('1111',false)).toBeUndefined()
   expect(coachingExample('0101',false)).toContain('understand')

@@ -1,5 +1,6 @@
 // Evidence identifiers cross independent branches. Never pair sorted rows by array position.
 import { localTenderSource } from './origins'
+import { supplierScore, callScore } from './scoreRules'
 import { previewAi } from './aiSkills'
 
 export const platforms = {board:'Tender board', x:'X', facebook:'Facebook', linkedin:'LinkedIn', social:'X + Facebook + LinkedIn'}
@@ -96,7 +97,7 @@ function lookup(rows:string[], prefix:string) {
 type Mention = {platform:string; path:string; summary:string; tone:string; reference:string}
 type SupplierRank = {type:'supplier'; name:string; mentions:Mention[]; score:number}
 type CallRank = {type:'call'; name:string; topic:string; tone:string; summary:string; flags:string; playable:boolean; score:number}
-export type Rank = SupplierRank | CallRank
+export type Rank = (SupplierRank | CallRank) & {insight?:string; methods?:string[]}
 // Old receipts and partially completed runs may contain the original tone labels.
 function englishTone(tone:string) {
   if (tone==='Tích cực') return 'Positive'
@@ -133,13 +134,13 @@ export function rankRows(rows:string[], calls:boolean, verified?:string[]) {
       const [,name,topic,format]=c, bits=flags(name)
       if(!/^[01]{4}$/.test(bits)) throw Error('Invalid call rubric.')
       clips.set(name,{type:'call',name,topic,playable:format==='wav',tone:englishTone(tone(name)),flags:bits,
-        summary:brief(name),score:25*bits.split('').filter(b=>b==='1').length})
+        summary:brief(name),score:callScore(bits)})
     }
   }
   // Neutral prior of two observations shrinks low-volume scores toward 50.
   for (const s of suppliers.values()) {
-    const sum=s.mentions.reduce((n,m)=>n+(m.tone==='Positive'?1:m.tone==='Negative'?-1:0),0)
-    s.score=Math.round(50+50*sum/(s.mentions.length+2))
+    const count=(tone:string)=>s.mentions.filter(m=>m.tone===tone).length
+    s.score=supplierScore(count('Positive'),count('Negative'),s.mentions.length)
   }
   const result:Rank[]=calls?[...clips.values()]:[...suppliers.values()]
   if (rows.length && !result.length) throw Error('Connect the original evidence to the ranking node.')
@@ -152,6 +153,9 @@ export function readRank(line:string):Rank|undefined {
   try {
     const r=JSON.parse(line.slice(7))
     if(typeof r?.name!=='string'||!Number.isInteger(r.score)||r.score<0||r.score>100)return
+    if(r.insight!==undefined && (typeof r.insight!=='string'||r.insight.length>360))return
+    if(r.methods!==undefined && (!Array.isArray(r.methods)||r.methods.length>12||
+       r.methods.some((v:unknown)=>typeof v!=='string'||v.length>60)))return
     if(r.type==='call' && /^SR-\d{3}$/.test(r.name) && typeof r.playable==='boolean' &&
       typeof r.flags==='string' && /^[01]{4}$/.test(r.flags) && [r.summary,r.tone,r.topic].every(v=>typeof v==='string')){
       r.tone=englishTone(r.tone)

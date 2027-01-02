@@ -20,6 +20,7 @@ from factory.entrypoints.runtime import router as runtime_router
 from factory.application.ports.live_voice import Hello, VoiceRequest
 from factory.application.ports.recorder import Turn
 from factory.application.ports.teaching import Audio, Demo, Revision as Expected, Speech
+from factory.application.services.skill_analysis import AnalysisRequest
 from factory.application.services.teaching import Busy, Unavailable
 from factory.application.services.pip_projects import Brief, CanvasQuestion, PipChat, PreviewBrief, Recommendation
 from factory.adapters.browser_package import PUBLIC_HOSTS, extension_archive
@@ -27,7 +28,7 @@ from factory.adapters.references import read_reference
 from factory.application.services.teaching import training_message
 from factory.bootstrap import (
     check_workflow_release, document_tools, install_privacy,
-    recorder_tracing,
+    recorder_tracing, skill_analysis,
     browser_agents, execution_extensions, interactive_workspace, pa_conversation, pip_projects, recorder_services, saved_agents,
     automation_factory, direct_browser, requirement_assessments, teaching_service, voice_sessions,
 )
@@ -75,6 +76,7 @@ install_privacy(app)
 privacy_chats = Chats()
 workshops, assistant = recorder_services()
 learning = teaching_service()
+analysis = skill_analysis(learning)
 documents = document_tools()
 workspace = interactive_workspace(learning)
 supplier_demo = SupplierDemo(learning)
@@ -461,6 +463,12 @@ def begin_execution(session: Session, body: Begin):
 @app.post("/api/pa/learn/execution/step")
 def execution_step(session: Session, body: RunEvent):
     return executions.step(session, body)
+
+
+@app.post("/api/pa/learn/skill-analysis")
+def analyze_skill(session: Session, body: AnalysisRequest):
+    with telemetry.root(getattr(app.state, "tracing", None), "skill." + body.task, str(session), allow_io=False):
+        return analysis.run(session, body)
 
 
 @app.post("/api/pa/learn/recommendation")

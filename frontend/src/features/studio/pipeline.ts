@@ -247,7 +247,8 @@ export function policyWorkflow(plan:PolicyPlan):Graph {
   return {nodes,edges:nodes.slice(1).map((n,i)=>wire(nodes[i].id,n.id))}
 }
 
-export function evaluate(graph: Graph, context: string[] = [], policies?: Bank['policies'], approved: string[] = [], apify: string[] = [], recordings: string[] = [], log?:NodeLog): Execution {
+export type AnalyzeStep = (node:Block, rows:string[], preview:string[])=>string[]
+export function evaluate(graph: Graph, context: string[] = [], policies?: Bank['policies'], approved: string[] = [], apify: string[] = [], recordings: string[] = [], log?:NodeLog,analyze?:AnalyzeStep): Execution {
   const order = checkGraph(graph)
   const register=registerOf(graph)
   if (register && (order.length!==2 || graph.edges.length!==1 || graph.nodes.some(n=>n.data.recipe || n.data.text)))
@@ -354,6 +355,7 @@ export function evaluate(graph: Graph, context: string[] = [], policies?: Bank['
         result = fresh.map((r) => r.replace(/\s*\|\s*/, ' — '))
       }
     }
+    if (analyze) result=analyze(node,rows,result)
     if (skill === 'analyze' && model?.data.recipe) result = runRecipe(model.data.recipe, result)
     if (node.data.recipe?.base && skill !== 'model') result = runRecipe(node.data.recipe, result)
     if (result.length > 500) throw Error('Too many items. Add a limit before merging.')

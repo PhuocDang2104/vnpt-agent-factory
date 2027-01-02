@@ -191,6 +191,12 @@ def recorder_services():
     return Workshops(), Assistant(StudioAdvisor())
 
 
+def skill_analysis(learning):
+    from .adapters.models.skill_analysis import StudioAnalyzer
+    from .application.services.skill_analysis import SkillAnalysis
+    return SkillAnalysis(learning, StudioAnalyzer())
+
+
 def teaching_service():
     from .adapters.models.speech import VoiceAdapter
     from .adapters.models.teaching import StudioTeacher
