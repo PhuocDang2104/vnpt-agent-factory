@@ -7,6 +7,8 @@
 - Hai workflow mẫu dùng model cho tóm tắt, nhãn cảm xúc và nhận xét. Bảng chi tiết hiển thị phép tính từng dòng và cách phân tích. Auto báo rõ khi dùng quy tắc mẫu. Bước chỉ định model dừng khi không có phản hồi hợp lệ. Các node kiểm tra nguồn và đối chiếu tiêu chí giữ quy tắc cố định. Các bước chỉ lưu thiết kế được ghi chú trong bảng cấu hình.
 - Trên phuoc-web-vm, 567 kiểm thử Vitest và 137 kiểm thử backend theo nhóm đã qua. Bộ backend trong image kiểm thử cơ bản cũng qua 111 ca có phần giao với nhóm trên. Các ca mới kiểm tra từ chối model sai loại, thiếu kết quả, gắn đúng mã nguồn, lỗi model và tiếp tục sau duyệt mà không phân tích lại.
 - Gọi thử adapter trên hai câu tổng hợp. Kimi K3.1 Pro và Qwen 3.7 Plus đều trả đủ hai tóm tắt. Qwen 3.8 Flash và NVIDIA Nemotron 3 Super đều trả đúng nhãn Positive và Negative theo thứ tự. Đây là kiểm tra tích hợp, chưa đo độ chính xác trên tập độc lập.
+- Bản 9597d5e qua kiểm tra sau triển khai. Sáu ca Playwright trên Studio đạt, gồm phím tắt, giao diện nhỏ, sửa prompt, lọc model, mở lại bản nháp, sao chép cấu hình, giữ kết nối và hoàn tác bước duyệt. Trên màn hình 390 × 844, bảng tiếng Việt không tràn ngang. Prompt trống khóa nút áp dụng cho đến khi nhập nội dung hoặc khôi phục mẫu.
+- Chạy từ Canvas với 8 bài mẫu cho 6 nhà cung cấp. Kimi tóm tắt, Qwen Flash gắn nhãn và Nemotron diễn giải. West Circuit có 1 bài tiêu cực và 1 trung lập, đạt 38/100. Call Review dùng Qwen Plus và Flash cho 8 cuộc gọi có bản chép lời mẫu. Chạy lại Supplier Pulse từ danh sách với Auto, tải được CSV 6 dòng dữ liệu có cột nhận xét và phương pháp. Tổng cộng 9 lượt phân tích đều trả HTTP 200.
 
 ## Skills & tools và cấu hình từng node · 02/01/2027
 
