@@ -6,10 +6,10 @@ dialog.rank-window:has(.request-sheet) {
   padding:20px 24px 16px; border:0; gap:12px; font-size:21px; line-height:1.22; box-shadow:none;
 }
 .rank-window:has(.request-sheet) header strong { font-weight:650; letter-spacing:-.035em }
-.rank-window:has(.request-sheet) header button {
+.rank-window:has(.request-sheet) header button:not(.edit-step) {
   color:#414857; background:#f2f3f6; padding:10px; border-radius:50%; gap:8px;
 }
-.rank-window:has(.request-sheet) header button:hover { background:#e7e9ef }
+.rank-window:has(.request-sheet) header button:not(.edit-step):hover { background:#e7e9ef }
 .rank-window:has(.request-sheet) :focus-visible { outline:3px solid #496bda; outline-offset:2px }
 /* Let the message bubble and the Excel row paint their own selection. */
 .rank-window .request-sheet button { background:transparent; color:inherit; transition:none }

@@ -1,14 +1,16 @@
 dialog.rank-window:has(.node-result) { width: min(700px, 95vw) }
 .rank-window:has(.node-result) header > svg { color: #2554ee }
-:is(.rank-window,.run-reader) header > strong { min-width: 0; overflow-wrap: anywhere }
+:is(.rank-window,.run-reader) header > strong { min-width: 0; font-weight: 620; overflow-wrap: anywhere }
 :is(.rank-window,.run-reader) header button.edit-step { color: white; background: #2454ed; flex-shrink: 0 }
 :is(.rank-window,.run-reader) header button.edit-step:hover { background: #173cb8 }
 .node-result { display: flex; flex-direction: column; min-height: 0; background: #f6f8fd; padding: 18px clamp(12px, 3vw, 24px) 22px; gap: 14px }
 .node-result-meta,.node-result-meta label { display: flex; align-items: center; gap: 10px; color: #506481; font-size: 13px }
 .node-result-meta { flex-wrap: wrap }
-.node-result-meta strong { color: #214bc4 }
+.node-result-meta strong { color: #214bc4; font-weight: 620 }
+.node-result time { border: 0; font: inherit; padding: 0 }
+.node-result li strong { font-weight: 620 }
 .node-result-meta label { border: 1px solid #dae1f0; border-radius: 9px; background: white; padding: 7px 10px; margin-left: auto }
-.node-result-meta input { font: inherit; color: inherit; border: 0; width: 150px }
+.node-result-meta input { font: inherit; color: inherit; border: 0; padding: 2px; background: transparent; width: 150px }
 .node-result ol,.node-result p { margin: 0; border: 1px solid #e0e7f4; background: white; border-radius: 12px; overflow: auto; padding: 0; overscroll-behavior: contain }
 .node-result p { padding: 24px 16px; color: #516383; text-align: center }
 .node-result li { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 10px; padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text }

@@ -6,6 +6,8 @@
 - Chọn Edit từ cửa sổ kết quả hoặc menu chuột phải để mở cấu hình. Inspector bỏ hai khung Input và Output. Các cạnh vẫn sửa được trực tiếp trên Canvas. Khi quy trình đang chờ duyệt, xem dữ liệu không làm thay đổi quyết định.
 - Trên phuoc-web-vm, 569 kiểm thử frontend đạt, gồm hai ca mới cho nguồn, trích xuất, tóm tắt và phân biệt kết quả trống với bước chưa chạy. Kiểm tra cú pháp scripts/vnpt-gcp đạt.
 - Bản public bỏ lần build web private. Chuyển bước đó sang lệnh private. Đã dọn 21 image kiểm thử và 56 mục cache trung gian riêng của ATOMS, tăng dung lượng trống từ 3,34 lên 8,69 GiB trước khi build. Giữ volume, image đang chạy và rollback.
+- Smoke bản 544e6f3 đạt. Đã mở cả 9 node Call Review trên cùng 8 cuộc gọi tổng hợp. Trong khi xem, trình duyệt không gửi thêm yêu cầu chạy hay phân tích bằng model. Supplier Status Tracker hiển thị kết quả của 8 bước trước bảng trạng thái, tìm được đúng một dòng theo mã mẫu, khóa Edit khi chờ duyệt và giữ được 10 kết quả AI Extract. Hộp thoại tiếng Việt trên màn hình 390 × 844 có chiều rộng nội dung và chiều rộng hiển thị cùng bằng 369 px.
+- Bảy ca Playwright chính đạt, gồm xem đầu ra trung gian, mở lại Excel, sửa cấu hình, lọc model, lưu và tái sử dụng skill, bàn phím, màn hình nhỏ và hoàn tác. Ba ca bổ sung đạt về vị trí duyệt, kéo thả, nối và lưu bước xử lý. Tách nhãn Example trong Inspector khỏi dữ liệu thực thi, đồng thời giới hạn kết quả Send sau khi hoàn tất ở các thư đã ghi nhận trạng thái sent.
 
 ## Prompt, model theo tác vụ và điểm xếp hạng · 02/01/2027
 

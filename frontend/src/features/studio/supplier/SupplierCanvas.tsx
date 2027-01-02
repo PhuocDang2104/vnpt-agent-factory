@@ -316,7 +316,7 @@ export function SupplierCanvas({
   const open = (id: NodeId) => {
     clear()
     if (!busy && hasSheet && id === 'sheet') return onSheet(editor(id))
-    if (!busy && hasEmail && (id === 'gmail' || id === 'send')) return onGmail(editor(id))
+    if (!busy && hasEmail && (id === 'gmail' || (id === 'send' && drafting))) return onGmail(editor(id))
     view(id)
   }
 
@@ -428,10 +428,18 @@ export function SupplierCanvas({
   }
   const remove=blockedEdit||skills?undefined:pickedEdge?disconnect:inspect?removeNode:undefined
   const viewed=nodes.find(n=>n.id===resultId)?.data
-  const rows = !resultId || !locked || busy ? undefined
-    : isReview(resultId) ? viewed?.review==='approved'||viewed?.review==='declined'
-      ? [viewed.block.detail+' · '+viewed.block.subtitle] : undefined
-    : reached(resultId) ? trackerOutput(state,resultId) : undefined
+  function stepRows(id: CanvasId) {
+    if (!locked || busy) return
+    if (isReview(id)) {
+      if(viewed?.review==='approved'||viewed?.review==='declined')
+        return [viewed.block.detail+' · '+viewed.block.subtitle]
+      return
+    }
+    if (id==='send' && complete)
+      return state.drafts.filter(d=>d.status==='sent').map(d=>d.id+' · '+t('Đã gửi nội bộ','Sent internally')+'\n'+d.subject)
+    if (id==='gmail' && complete && !hasEmail) return []
+    return reached(id) ? trackerOutput(state,id) : undefined
+  }
   const context=useCanvasActions(board,{
     result:id=>nodes.find(n=>n.id===id)?.data.open(),
     edit:blockedEdit?undefined:id=>editor(id as CanvasId)?.(),
@@ -485,7 +493,7 @@ export function SupplierCanvas({
         <WorkflowGrid />
       </ReactFlow>}
       {context.popup}
-      {viewed && resultId && <NodeResult title={viewed.block.title} rows={rows} at={state.at}
+      {viewed && resultId && <NodeResult title={viewed.block.title} rows={stepRows(resultId)} at={state.at}
         busy={busy} waiting={checking||review||drafting} onEdit={editor(resultId)} close={()=>view(undefined)}/>}
     </div>
     <div className="supplier-stage-info" role="status">

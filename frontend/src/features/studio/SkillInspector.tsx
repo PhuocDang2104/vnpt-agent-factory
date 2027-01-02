@@ -46,7 +46,7 @@ export function SkillInspector(props: Props) {
     {formula && <section className="skill-formula">
       <strong><Calculator/>{formula.title}</strong>
       <code>{formula.formula}</code>
-      <span>{formula.detail}</span><b>{formula.example}</b>
+      <span>{formula.detail}</span><b>{t('Ví dụ','Example')} · {formula.example}</b>
     </section>}
     {task && profile && <div className="skill-inference">
       <div className="skill-prompt">
