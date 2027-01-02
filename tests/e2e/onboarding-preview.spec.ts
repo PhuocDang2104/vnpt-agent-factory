@@ -374,6 +374,11 @@ test('Tutorial animates the sample up to review and cancels interrupted replays'
   await button(page,'Show canvas').click()
   const guide=page.locator('.studio-guide')
   await checkSpot(page,'run')
+  // The entrance translates the whole stage for 260 ms. Compare the settled
+  // positions so a slow frame during entry cannot look like a Run layout shift.
+  await expect.poll(()=>guide.locator('.sg-stage,.sg-hint').evaluateAll(elements=>
+    elements.some(el=>el.getAnimations().some(animation=>animation.playState==='running'))
+  )).toBe(false)
   const before=await canvasLayout(page)
   await button(page,'Run').click()
   await button(page,'Pause example').click()

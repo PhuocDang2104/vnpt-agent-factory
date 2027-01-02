@@ -6,6 +6,7 @@
 - Chọn Run để theo dõi bốn nguồn, bước trích xuất và tóm tắt, ghép hồ sơ, lọc và lập bảng. Mỗi nhóm hiện kết quả cạnh node. Có thể tạm dừng, tiếp tục, đóng hoặc mở lại bảng và chạy lại. Bản mẫu dừng ở bước duyệt bảng, không soạn hoặc gửi thư.
 - Chọn bộ lọc trong Pip rồi chạy lại để thấy một hồ sơ thay vì hai. Activity lưu các lượt đã hoàn tất trong phiên hướng dẫn. Các bước dùng dữ liệu tổng hợp, không gọi model hay cập nhật agent của người dùng.
 - Trên phuoc-web-vm, TypeScript, ESLint, bản dựng Studio và 569 kiểm thử frontend đạt. Ba ca Playwright trên bản dựng thử đạt, gồm hai lượt đủ 8 bước ở 320 và 1280 px với bàn phím và giảm chuyển động, cùng một lượt bật chuyển động để kiểm tra tiến trình, tạm dừng và hủy lần chạy lại. Đã kiểm tra giao diện tiếng Việt ở 360 × 740 và tiếng Anh ở 1440 × 880.
+- Studio public tại `be46c26` đã qua smoke test. Phép đo tọa độ chờ hiệu ứng mở Canvas hoàn tất để tránh lấy mẫu khi khung vẫn đang di chuyển. Chạy lại cả ba ca Playwright trên bản public đều đạt. Video Chromium 1280 × 800 ghi nhận còn một dòng sau khi lọc và không có lỗi trang.
 
 ## Xem kết quả từng bước trên Canvas · 03/01/2027
 
