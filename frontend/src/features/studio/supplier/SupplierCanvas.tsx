@@ -1,3 +1,5 @@
+import { NodeResult } from '../NodeResult'
+import { trackerOutput } from './stepOutput'
 import { deleteTrackerNode, hasReview, restoreTrackerNode } from './flow'
 import { freePosition, isReview, moveReview, newReview, reviewId, reviewLayout } from './reviewLayout'
 import { defaults } from './types'
@@ -43,8 +45,8 @@ type Props = {
   busy: boolean
   reading: boolean
   onCommand: (c: Command) => void
-  onSheet: () => void
-  onGmail: () => void
+  onSheet: (edit?:()=>void) => void
+  onGmail: (edit?:()=>void) => void
   onActivity: () => void
   onSettings: () => void
   schedule?: ReactNode
@@ -135,6 +137,7 @@ export function SupplierCanvas({
   const [api, setApi] = useState<Board>()
   const [size, resize] = useState({ width: 0, height: 0 })
   const {items:presets} = usePresets()
+  const [resultId,view] = useState<CanvasId>()
   const [inspect, select] = useState<CanvasId>()
   const [drag, move] = useState<{ id: CanvasId; position: XYPosition }>()
   const [pulse, flash] = useState(false)
@@ -206,7 +209,7 @@ export function SupplierCanvas({
       const parents=links.filter(([,b])=>b===end)
       if(end==='send')return changeReview(start,'send')
       if(parents.length===1)return changeReview(start,parents[0][0])
-      select(start)
+      setWireError(t('Chọn Chỉnh sửa trên bước HITL để chọn tác vụ.', 'Choose Edit on the HITL step to select a task.'))
       return
     }
     const source=isReview(start)?outgoing.step:start
@@ -252,7 +255,6 @@ export function SupplierCanvas({
       if (preset) {
         const next = applyTrackerPreset(config, preset)
         if (next !== config) onConfig(next)
-        select(id)
       }
       return
     }
@@ -305,13 +307,17 @@ export function SupplierCanvas({
     return () => window.clearTimeout(timer)
   }, [phase, state.runId])
 
+  useEffect(()=>view(undefined),[state.revision,phase])
+  const editor = (id: CanvasId) => blockedEdit ? undefined : () => {
+    view(undefined)
+    closeSkills()
+    select(id)
+  }
   const open = (id: NodeId) => {
-    if (busy) return
-    setWireError('')
-    select(undefined)
-    if (hasSheet && id === 'sheet') onSheet()
-    else if (hasEmail && (id === 'gmail' || id === 'send')) onGmail()
-    else if(fixed)select(id)
+    clear()
+    if (!busy && hasSheet && id === 'sheet') return onSheet(editor(id))
+    if (!busy && hasEmail && (id === 'gmail' || id === 'send')) return onGmail(editor(id))
+    view(id)
   }
 
   const reviewName=(id:NodeId)=> (id==='send'?t('Trước khi ','Before '):t('Sau ','After '))+labels[id].title
@@ -333,12 +339,11 @@ export function SupplierCanvas({
         pending:!!step&&staging?.pending.includes(step),review:gate?.status??'loose',
         current,done:gate?.status==='approved',pulse:pulse&&current,
         open:()=>{
-          if(busy)return
-          if(step&&checking&&state.holding===step)return onTask()
-          if(step==='sheet'&&hasSheet)return onSheet()
-          if((step==='gmail'||step==='send')&&hasEmail)return onGmail()
-          setWireError('')
-          select(id)
+          clear()
+          if(!busy && step && checking && state.holding===step)return onTask()
+          if(!busy && step==='sheet' && hasSheet)return onSheet(editor(id))
+          if(!busy && (step==='gmail'||step==='send') && hasEmail)return onGmail(editor(id))
+          view(id)
         },
       }}
     }
@@ -385,13 +390,13 @@ export function SupplierCanvas({
   } : phase === 'idle'||stopped ? {
     label: t('Chạy thử', 'Preview'), icon: CirclePlay, run: () => onCommand({ action: 'preview', config }),
   } : preview && config.reviewSheet===false ? {
-    label: t('Kiểm tra và chạy','Review & run'), icon: FileCheck2, run:onSheet,
+    label: t('Kiểm tra và chạy','Review & run'), icon: FileCheck2, run:()=>onSheet(),
   } : preview ? {
     label: t('Duyệt và chạy', 'Approve & run'), icon: FileCheck2, run: () => onCommand({ action: 'run', config }),
   } : review ? {
-    label: t('Kiểm tra bảng', 'Review sheet'), icon: Table2, run: onSheet,
+    label: t('Kiểm tra bảng', 'Review sheet'), icon: Table2, run:()=>onSheet(),
   } : drafting ? {
-    label: t('Kiểm tra thư', 'Review drafts'), icon: MailOpen, run: onGmail,
+    label: t('Kiểm tra thư', 'Review drafts'), icon: MailOpen, run:()=>onGmail(),
   } : {
     label: t('Hoạt động', 'Activity'), icon: Activity, run: onActivity,
   }
@@ -422,7 +427,14 @@ export function SupplierCanvas({
     if(pickedEdge?.link)storeWires(links.filter(([a,b])=>a+'-'+b!==wireError))
   }
   const remove=blockedEdit||skills?undefined:pickedEdge?disconnect:inspect?removeNode:undefined
+  const viewed=nodes.find(n=>n.id===resultId)?.data
+  const rows = !resultId || !locked || busy ? undefined
+    : isReview(resultId) ? viewed?.review==='approved'||viewed?.review==='declined'
+      ? [viewed.block.detail+' · '+viewed.block.subtitle] : undefined
+    : reached(resultId) ? trackerOutput(state,resultId) : undefined
   const context=useCanvasActions(board,{
+    result:id=>nodes.find(n=>n.id===id)?.data.open(),
+    edit:blockedEdit?undefined:id=>editor(id as CanvasId)?.(),
     ...history,fit,clear,remove,add:blockedEdit?undefined:addSkill,
     restore:blockedEdit?undefined:()=>onConfig(defaults,{}),
   })
@@ -457,8 +469,7 @@ export function SupplierCanvas({
         onNodeClick={(_, node) => node.data.open()}
         onNodeContextMenu={(event,node)=>{
           event.preventDefault()
-          clear()
-          select(node.data.id)
+          context.showNode(event.currentTarget as Element,node.data.id)
         }}
         deleteKeyCode={null} zoomOnDoubleClick={false}
         onPaneClick={clear}
@@ -474,6 +485,8 @@ export function SupplierCanvas({
         <WorkflowGrid />
       </ReactFlow>}
       {context.popup}
+      {viewed && resultId && <NodeResult title={viewed.block.title} rows={rows} at={state.at}
+        busy={busy} waiting={checking||review||drafting} onEdit={editor(resultId)} close={()=>view(undefined)}/>}
     </div>
     <div className="supplier-stage-info" role="status">
       <i/>{status}
@@ -495,11 +508,9 @@ export function SupplierCanvas({
           <button aria-label={t('Đóng', 'Close')} onClick={() => select(undefined)}><X/></button>
         </div>
         <p>{info.detail}</p>
-      </> : <SkillInspector key={inspect} id={inspect} title={info.title} description={info.detail}
+      </> : <SkillInspector key={inspect} title={info.title} description={info.detail}
         icon={isReview(inspect) ? <UserRoundCheck/> : <SymbolIcon id={inspect}/>}
         close={<button className="icon" aria-label={t('Đóng', 'Close')} onClick={() => select(undefined)}><X/></button>}
-        edges={edges} label={id=>nodes.find(n=>n.id===id)?.data.block.title ?? id}
-        source={['ariba','suppliers','mail','risk'].includes(inspect)} terminal={inspect==='send'}
         data={trackerPreset(isReview(inspect)?'hitl':inspect, config)} disabled={!!blockedEdit}
         apply={profile=>{
           if (!blockedEdit && (inspect==='summary'||inspect==='extract'))

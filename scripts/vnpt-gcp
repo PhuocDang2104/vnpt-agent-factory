@@ -112,9 +112,10 @@ workflow_advisor()
 shared_studio(None)
 notice_board()'
     pa_build
-    build frontend -t "$private_web" --build-arg PRODUCT=atomix --build-arg VITE_ATOMS_PRIVATE=true
     ;;
   private)
+    # The private bundle has separate flags and is only needed by this deployment.
+    build frontend -t "$private_web" --build-arg PRODUCT=atomix --build-arg VITE_ATOMS_PRIVATE=true
     export STUDIO_WEB="$private_web" ATOMS_STATE="$root/deploy/private" ATOMS_PROJECT=atoms-private
     bash infra/deploy/private/start
     echo "$rev" > "$ATOMS_STATE/current"

@@ -7,13 +7,13 @@ import { useLanguage } from './language'
 import { account } from './shared'
 import './rank-sheet.css'
 
-export function CanvasWindow({title,children,close,actions}:{title:string;children:ReactNode;close:()=>void;actions?:ReactNode}) {
+export function CanvasWindow({title,children,close,actions,icon}:{icon?:ReactNode;title:string;children:ReactNode;close:()=>void;actions?:ReactNode}) {
   const ref=useRef<HTMLDialogElement>(null)
   const {t}=useLanguage()
   useEffect(()=>{const box=ref.current!;box.showModal();return ()=>box.close()},[])
   return createPortal(<dialog ref={ref} className="rank-window" aria-label={title} onCancel={close}
     onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
-    <header><FileSpreadsheet/><strong>{title}</strong>{actions}
+    <header>{icon??<FileSpreadsheet/>}<strong>{title}</strong>{actions}
       <button onClick={close} aria-label={t('Đóng','Close')}><X/></button>
     </header>
     {children}
@@ -67,7 +67,7 @@ function Breakdown({row}:{row:Rank}) {
   </details>
 }
 
-export function RankSheet({title,rows,close,at,provenance}:{title:string;rows:Rank[];close:()=>void;at:number;provenance:string}) {
+export function RankSheet({title,rows,close,at,provenance,actions}:{title:string;rows:Rank[];close:()=>void;at:number;provenance:string;actions?:ReactNode}) {
   const {t,vi}=useLanguage()
   const [active,pick]=useState(0)
   const selected=rows[active]
@@ -82,7 +82,7 @@ export function RankSheet({title,rows,close,at,provenance}:{title:string;rows:Ra
   const misses=checks.map((check,i)=>({check,count:rows.filter(r=>r.type==='call'&&r.flags[i]==='0').length})).sort((a,b)=>b.count-a.count)[0]
   const negative=rows.filter(r=>r.type==='supplier' && r.mentions.some(m=>m.tone==='Negative')).length
   const label=calls?t('Cuộc gọi','Call'):t('Nhà cung cấp','Supplier')
-  return <CanvasWindow title={title} close={close} actions={<button onClick={()=>download(rows,vi)}><Download/> CSV</button>}>
+  return <CanvasWindow title={title} close={close} actions={<>{actions}<button onClick={()=>download(rows,vi)}><Download/> CSV</button></>}>
     <div className="rank-meta">
       <b>{rows.length} {calls?t('cuộc gọi','calls'):t('nhà cung cấp','suppliers')}</b>
       <span>{new Date(at).toLocaleString(vi?'vi-VN':'en-GB',{dateStyle:'medium',timeStyle:'short'})}</span>

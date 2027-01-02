@@ -1,6 +1,7 @@
 import { AnalysisError, replayAnalysis } from './rankAnalysis'
 import { upgradeProfile } from './skillTasks'
-import { CanvasWindow } from './RankSheet'
+import { EditStep, NodeResult } from './NodeResult'
+import { CanvasWindow, RankSheet } from './RankSheet'
 import { productTourEnabled } from './deployment'
 import { chatFields, chatId, chatOutput } from './tour/requests'
 import { platform, platforms, readRank } from './ranking'
@@ -379,6 +380,8 @@ function Editor({
       back([])
       forward([])
       finish(undefined)
+      view('')
+      showDocument(undefined)
       fitted()
     })
   }, [flowKey,tourSample])
@@ -461,7 +464,8 @@ function Editor({
         const match = graph.nodes.find(n => n.data.skill === skill.skill)
         if (!match) throw Error(t('Bước này cần workflow tương thích.', 'This step requires a compatible workflow.'))
         replace({...graph, nodes:graph.nodes.map(n => n === match ? {...n,data:{...n.data,label:skill.name}} : n)},false)
-        inspectNode(match.id)
+        select(match.id)
+        toggle(false)
         return
       }
       const next = preset ? insertPreset(diagram.draft, skill, position, vertical)
@@ -548,11 +552,14 @@ function Editor({
   }
   const complete = (id: string) => !!result && result.waiting!==id && result.order.includes(id) && result.order.indexOf(id) < step
   function viewResult(id:string){
-    if (review?.node === id) return view(id)
-    if(!running && result && complete(id))return view(id)
-    if(tab==='Inspector'){select('');toggle(false)}
+    wiring.clear()
+    select(id)
+    toggle(false)
+    view(id)
   }
   function inspectNode(id:string){
+    if (blocked) return
+    view('')
     select(id)
     open('Inspector')
   }
@@ -626,15 +633,21 @@ function Editor({
   }
   function pickNode(id: string) {
     if (wiring.link) return wiring.tapNode(id)
-    wiring.clear()
-    if (blocked || (result && complete(id))) return viewResult(id)
-    select(id)
+    viewResult(id)
   }
   function placement(id: string, point: XYPosition) {
     const result = freeDrag.current ? {position:point,guides:{}} : alignNode(nodes, id, point, zoom)
     return vertical ? {...result, position:fromPortrait(result.position)} : result
   }
+  const viewed = preview && diagram.nodes.find(n=>n.id===preview)
+  const values = viewed && complete(preview) && !ops.working ? result?.values[preview] : undefined
+  const ranked = viewed && viewed.data.skill!=='output' && values?.length && readRank(values[0])
+    ? values.map(readRank) : undefined
+  const at = (review ? record.history[0] : documentRun)?.at
+  const editViewed = blocked ? undefined : () => inspectNode(preview)
+  const closeResult = () => view('')
   const context=useCanvasActions(stage,{
+    result:viewResult, edit:blocked?undefined:inspectNode,
     ...travel,fit:onFit,add:blocked?undefined:()=>open('Skills'),
     restore:blocked?undefined:()=>replace(defaults()),
     remove:blocked || wiring.link ? undefined : wiring.selected ? () => wiring.disconnect(wiring.selected!.id)
@@ -644,12 +657,12 @@ function Editor({
     shortcut:event=>{
       if (event.target instanceof Element && event.target.matches('.react-flow__node') &&
           (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
-        const id = event.target.getAttribute('data-id')
-        if (id) { event.preventDefault(); inspectNode(id) }
+        event.preventDefault()
+        event.target.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))
         return
       }
       if (beforeDrag.current || event.shiftKey || event.repeat) return
-      if (event.key !== 'Enter' || !(event.target instanceof Element)) return
+      if (!['Enter',' '].includes(event.key) || !(event.target instanceof Element)) return
       if (event.target.matches('.react-flow__edge')) {
         const edge = diagram.edges.find(e => e.id === (event.target as Element).getAttribute('data-id'))
         if (edge) { event.preventDefault(); wiring.pick(edge) }
@@ -765,6 +778,7 @@ function Editor({
             }
             onNodeDragStart={(event,node) => {
               wiring.clear()
+              if(tab==='Inspector')toggle(false)
               select(node.id)
               freeDrag.current = event.altKey
               beforeDrag.current = snapshot(graph)
@@ -789,12 +803,11 @@ function Editor({
               }))
             }}
             onNodeClick={(_,node)=>pickNode(node.id)}
-            onNodeDoubleClick={(_,node)=>{if (!blocked && !wiring.link) inspectNode(node.id)}}
             onPaneClick={()=>{wiring.clear();clearNode()}}
             onPaneContextMenu={context.show}
             onNodeContextMenu={(event,node)=>{
               event.preventDefault()
-              inspectNode(node.id)
+              context.showNode(event.currentTarget as Element,node.id)
             }}
             onMoveStart={event=>{if(event)context.close()}}
             onEdgeClick={(_,edge)=>wiring.pick(edge)}
@@ -806,7 +819,7 @@ function Editor({
             <WorkflowGrid />
             <WorkflowOverlay wiring={wiring} nodes={nodes} guides={guides} undo={travel.undo} blocked={blocked}
               showSkills={panel && tab==='Skills' && !hiddenPanel}
-              node={!panel && !hiddenPanel && !blocked ? nodes.find(n=>n.id === selected) : undefined}
+              node={!preview && !panel && !hiddenPanel && !blocked ? nodes.find(n=>n.id === selected) : undefined}
               inspect={() => inspectNode(selected)} remove={() => remove(selected)} />
           </ReactFlow>
           {context.popup}
@@ -833,10 +846,15 @@ function Editor({
                 </div>
               </div>
             </CanvasWindow>}
-          {preview && result && !running && complete(preview) && documentRun && preview!==review?.node &&
-            <RunViewer desk={desk} close={()=>view('')} entry={graph.nodes.some(n=>n.id===preview&&n.data.skill==='output')?
-              documentRun:{...documentRun,lines:result.values[preview],status:'COMPLETED',table:undefined,sheet:undefined}}
-              stepName={graph.nodes.some(n=>n.id===preview&&n.data.skill==='output')?undefined:title(graph.nodes.find(n=>n.id===preview)!)} />}
+          {viewed && preview!==review?.node && !(running && selected!==preview && viewed.data.skill==='output' && documentRun?.sheet) && (
+            values && viewed.data.skill==='output' && documentRun && !review
+              ? <RunViewer desk={desk} entry={documentRun} close={closeResult} actions={<EditStep onEdit={editViewed}/>}/>
+              : ranked?.length && ranked.every(row=>row!==undefined) && at
+                ? <RankSheet title={title(viewed)} rows={ranked} at={at} close={closeResult}
+                    provenance={t('Kết quả của bước','Step result')} actions={<EditStep onEdit={editViewed}/>}/>
+                : <NodeResult key={preview} title={title(viewed)} rows={values} at={at} close={closeResult}
+                    rubric={viewed.data.text==='@rubric'} busy={running||!!ops.working} waiting={!!review} onEdit={editViewed}/>
+          )}
           {result && !running && !result.waiting && !equal(snapshot(graph),defaults()) &&
             <div className="canvas-publish">{apply}</div>}
           {!panel && !hiddenPanel && nodes.length > 1 && (
@@ -889,10 +907,8 @@ function Editor({
             ) : (
               <div className="flow-scroll" key={selected}>
                 {current && (
-                  <SkillInspector id={current.id} title={title(current)} icon={current.data.text==='@pulse'||current.data.text==='@call-rank'?<Trophy/>:current.data.text==='@rubric'?<ListChecks/>:<Glyph skill={current.data.skill}/>}
-                    edges={diagram.edges} label={id => title(graph.nodes.find(n => n.id === id)!)}
-                    source={isSource(current.data.skill)} terminal={current.data.skill==='output'}
-                    disabled={blocked} disconnect={wiring.disconnect} data={portable(current.data)}
+                  <SkillInspector key={current.id} title={title(current)} icon={current.data.text==='@pulse'||current.data.text==='@call-rank'?<Trophy/>:current.data.text==='@rubric'?<ListChecks/>:<Glyph skill={current.data.skill}/>}
+                    disabled={blocked} data={portable(current.data)}
                     apply={profile => changeNode({profile})}
                     description={current.data.skill==='apify' ? t('Chọn nguồn bài đăng cho bước này.', 'Select a feed for this step.')
                       : current.data.text==='@verify-posts' ? t('Đối chiếu mã và liên kết nguồn. Dừng nếu có nội dung mâu thuẫn.', 'Check post IDs and links. Stop on conflicting evidence.')
@@ -974,11 +990,6 @@ function Editor({
                           />
                         </label>
                       )
-                    )}
-                    {result && complete(current.id) && !running && (
-                      <button className="flow-upgrade" onClick={() => view(current.id)}>
-                        {t('Xem đầu ra','View output')} · {result.values[current.id].length}
-                      </button>
                     )}
                     {current.id === declined && !result && <button className="flow-upgrade" disabled={blocked}
                       onClick={() => {markDeclined(''); toggle(false); openQuery()}}>

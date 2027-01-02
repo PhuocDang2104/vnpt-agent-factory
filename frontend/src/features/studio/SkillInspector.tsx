@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { ArrowDownLeft, ArrowUpRight, BookmarkPlus, Pencil, RotateCcw, Calculator, Check, ChevronDown, Cpu, Link2Off, TextCursorInput } from 'lucide-react'
+import { BookmarkPlus, Pencil, RotateCcw, Calculator, Check, ChevronDown, Cpu, TextCursorInput } from 'lucide-react'
 import { useLanguage } from './language'
 import { modelNames, modelOptions, type PresetData, type SkillProfile } from './skillPresets'
 import { activeProfile, skillTask, labels } from './skillTasks'
@@ -8,45 +8,15 @@ import { recorderEnabled } from './deployment'
 import { usePresets } from './usePresets'
 import './skill-inspector.css'
 
-type Link = { id: string; source: string; target: string }
 type Props = {
-  id: string
   title: string
   description: string
   icon: ReactNode
-  edges: Link[]
-  label: (id: string) => string
-  source: boolean
-  terminal: boolean
   disabled: boolean
   data: PresetData
-  disconnect?: (id:string) => void
   apply: (profile: SkillProfile) => void
   close?: ReactNode
   children?: ReactNode
-}
-
-function Ports({id, edges, label, source, terminal, disabled, disconnect}: Props) {
-  const {t} = useLanguage()
-  return <div className="skill-ports">
-    {(['in','out'] as const).map(dir => {
-      const input = dir === 'in'
-      const links = edges.filter(e => (input ? e.target : e.source) === id)
-      const heading = input ? t('Đầu vào','Input') : t('Đầu ra','Output')
-      const empty = input && source ? t('Nguồn dữ liệu','Data source') : !input && terminal
-        ? t('Kết quả cuối','Final result') : t('Chưa kết nối','Unconnected')
-      const unlink = input ? t('Ngắt kết nối đầu vào','Disconnect input') : t('Ngắt kết nối đầu ra','Disconnect output')
-      return <section key={dir} data-port={dir} aria-label={heading}>
-        <strong>{input ? <ArrowDownLeft/> : <ArrowUpRight/>}{heading}<small>{links.length}</small></strong>
-        {!links.length && <span>{empty}</span>}
-        {links.map(e => {
-          const name = label(input ? e.source : e.target)
-          return disconnect ? <button key={e.id} type="button" aria-label={unlink + ' · ' + name} title={unlink}
-            disabled={disabled} onClick={() => disconnect(e.id)}>{name}<Link2Off/></button> : <span key={e.id}>{name}</span>
-        })}
-      </section>
-    })}
-  </div>
 }
 
 export function SkillInspector(props: Props) {
@@ -73,7 +43,6 @@ export function SkillInspector(props: Props) {
   return <section className="skill-inspector">
     <div className="skill-title"><span className="tool-glyph">{icon}</span><h2>{title}</h2>{close}</div>
     <p>{description}</p>
-    <Ports {...props}/>
     {formula && <section className="skill-formula">
       <strong><Calculator/>{formula.title}</strong>
       <code>{formula.formula}</code>

@@ -14,24 +14,7 @@
 .skill-inspector .skill-title .tool-glyph { color: var(--primary); width: 40px; height: 40px; background: color-mix(in srgb,var(--primary) 8%,var(--surface)) }
 .skill-inspector .skill-title .tool-glyph > svg { width: 23px; height: 23px }
 .skill-inspector > p { margin: 10px 0 15px; color: var(--sub) }
-.skill-ports { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-bottom: 17px }
-.skill-ports section {
-  --tone: var(--primary);
-  border-radius: 13px; padding: 10px; border: 1px solid color-mix(in srgb, var(--tone) 15%,var(--edge));
-  background: color-mix(in srgb,var(--tone) 4%,var(--surface));
-}
-.skill-ports section[data-port="out"] { --tone: #09947a }
-.skill-ports strong { font-size: 12px; color: color-mix(in srgb,var(--tone) 80%,var(--ink)); gap: 5px; margin-bottom: 5px }
-.skill-ports strong small { margin-left: auto; font-size: 11px; color: inherit; font-weight: 600 }
 .skill-inspector strong svg, .skill-inspector button svg, .skill-inspector small svg { flex: none; width: 16px; height: 16px }
-.skill-ports section > span, .studio .skill-ports section button {
-  display: flex; align-items: center; gap: 4px; justify-content: space-between;
-  padding: 4px 0; text-align: start; white-space: normal; width: 100%; min-width: 0;
-  font-size: 12px; font-weight: 475; color: var(--ink); line-height: 1.35; border-radius: 5px;
-}
-.skill-ports section > span:only-of-type { color: var(--sub) }
-.skill-ports button svg { width: 12px; height: 12px; opacity: .5 }
-.studio .skill-ports section button:hover { color: var(--danger, #c32f52) }
 .skill-inspector .skill-inference { display: grid; gap: 14px }
 .skill-inspector .skill-inference label, .skill-inspector .skill-pin label {
   display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; margin: 0; font-weight: 570; font-size: 13px;

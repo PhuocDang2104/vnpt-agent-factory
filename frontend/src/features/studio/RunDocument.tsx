@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { readRank } from './ranking'
 import { RankSheet, CanvasWindow } from './RankSheet'
 import { createPortal } from 'react-dom'
@@ -14,7 +14,7 @@ import { productTourEnabled } from './deployment'
 import { chatId } from './tour/requests'
 import { RequestSheet } from './tour/RequestSheet'
 
-function Reader({file,close}:{file:BriefFile;close:()=>void}){
+function Reader({file,close,actions}:{file:BriefFile;close:()=>void;actions?:ReactNode}){
   const {t}=useLanguage()
   const dialog=useRef<HTMLDialogElement>(null)
   const [{html,filename}]=useState(()=>summaryDocument(file,location.origin))
@@ -28,7 +28,7 @@ function Reader({file,close}:{file:BriefFile;close:()=>void}){
   },[html])
   return createPortal(<dialog ref={dialog} className="run-reader" aria-label={file.title}
     onCancel={close} onKeyDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
-    <header><FileText/><strong>{file.title}</strong>
+    <header><FileText/><strong>{file.title}</strong>{actions}
       <a href={href} download={filename} aria-label={t('Tải HTML','Download HTML')}><Download/><span>{t('Tải HTML','Download HTML')}</span></a>
       <button onClick={close} aria-label={t('Đóng tài liệu','Close document')}><X/></button>
     </header>
@@ -36,25 +36,25 @@ function Reader({file,close}:{file:BriefFile;close:()=>void}){
   </dialog>,document.body)
 }
 
-export function RunViewer({desk,entry,close,stepName}:{desk:Desk;entry:Receipt;close:()=>void;stepName?:string}){
+export function RunViewer({desk,entry,close,actions}:{desk:Desk;entry:Receipt;close:()=>void;actions?:ReactNode}){
   const {vi,t}=useLanguage()
   const rev=desk.session.versions[entry.version-1]
-  const title=stepName??rev?.spec.title??desk.title
+  const title=rev?.spec.title??desk.title
   if(entry.sheet){
     if(productTourEnabled && desk.id===chatId && entry.sheet.columns.join('|')==='Item|Quantity')
-      return <RequestSheet sheet={entry.sheet} close={close}/>
+      return <RequestSheet sheet={entry.sheet} close={close} actions={actions}/>
     const register=registerOf(rev?.factory?.graph)
-    return <CanvasWindow title={title} close={close} actions={register && <>
+    return <CanvasWindow title={title} close={close} actions={<>{actions}{register && <>
       {entry.version===desk.version && <RegisterLink desk={desk}/>}
       <RegisterDownload sheet={entry.sheet}/>
-    </>}>
+    </>}</>}>
       <TableResult sheet={entry.sheet} source={register?'register_rows':rev?.factory?.table?.design.source??''}/>
     </CanvasWindow>
   }
   const rows=entry.lines.map(readRank)
-  if(rows.length && rows.every(r=>r!==undefined))return <RankSheet title={title} rows={rows} at={entry.at} close={close} provenance={entry.summary}/>
-  if(!readable(entry))return <CanvasWindow close={close} title={title}><div className="flow-items">{t('Không có kết quả phù hợp.','No matches.')}</div></CanvasWindow>
-  return <Reader file={{title,plan:stepName?undefined:rev?.policy,entry,vi}} close={close}/>
+  if(rows.length && rows.every(r=>r!==undefined))return <RankSheet title={title} rows={rows} at={entry.at} close={close} provenance={entry.summary} actions={actions}/>
+  if(!readable(entry))return <CanvasWindow close={close} title={title} actions={actions}><div className="flow-items">{t('Không có kết quả phù hợp.','No matches.')}</div></CanvasWindow>
+  return <Reader file={{title,plan:rev?.policy,entry,vi}} close={close} actions={actions}/>
 }
 
 export function RunDocument({desk,entry,auto=false}:{desk:Desk;entry?:Receipt;auto?:boolean}){

@@ -90,6 +90,7 @@ test('intent after manual deletion is uncertain until the person answers, surviv
   })
   await openContract(page,true)
   await page.locator('.kind-hitl').first().click({button:'right'})
+  await page.locator('.canvas-actions').getByRole('button',{name:'Edit',exact:true}).click()
   await page.locator('.flow-remove').click()
   await expect(page.locator('.kind-hitl')).toHaveCount(0)
   await expect.poll(async()=>(await stored(page))?.choices).toEqual([{...effect,status:'uncertain'}])

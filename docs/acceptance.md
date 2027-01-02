@@ -1,5 +1,12 @@
 # Nghiệm thu ATOMS
 
+## Xem kết quả từng bước trên Canvas · 03/01/2027
+
+- Bấm trái hoặc Enter để xem dữ liệu mà bước trả về. Kết quả dạng văn bản giữ thứ tự và xuống dòng. Bảng, tài liệu và xếp hạng có cửa sổ riêng. Coaching checks hiển thị từng tiêu chí cùng dữ liệu gốc. Score calls hiển thị điểm và phép tính theo từng cuộc gọi.
+- Chọn Edit từ cửa sổ kết quả hoặc menu chuột phải để mở cấu hình. Inspector bỏ hai khung Input và Output. Các cạnh vẫn sửa được trực tiếp trên Canvas. Khi quy trình đang chờ duyệt, xem dữ liệu không làm thay đổi quyết định.
+- Trên phuoc-web-vm, 569 kiểm thử frontend đạt, gồm hai ca mới cho nguồn, trích xuất, tóm tắt và phân biệt kết quả trống với bước chưa chạy. Kiểm tra cú pháp scripts/vnpt-gcp đạt.
+- Bản public bỏ lần build web private. Chuyển bước đó sang lệnh private. Đã dọn 21 image kiểm thử và 56 mục cache trung gian riêng của ATOMS, tăng dung lượng trống từ 3,34 lên 8,69 GiB trước khi build. Giữ volume, image đang chạy và rollback.
+
 ## Prompt, model theo tác vụ và điểm xếp hạng · 02/01/2027
 
 - Trên Canvas, mở Rank suppliers hoặc Score calls để xem công thức, ví dụ và prompt mặc định. Edit mở chế độ sửa. Reset khôi phục mẫu, Cancel bỏ thay đổi và Apply to node cập nhật riêng bước đang chọn. Thư viện giữ prompt, model và loại bước khi tái sử dụng.

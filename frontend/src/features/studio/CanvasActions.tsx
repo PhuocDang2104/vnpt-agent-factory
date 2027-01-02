@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { Maximize, Redo2, RotateCcw, Shapes, Undo2, Unplug } from 'lucide-react'
+import { Eye, Maximize, Pencil, Redo2, RotateCcw, Shapes, Undo2, Unplug } from 'lucide-react'
 import { useLanguage } from './language'
 import './canvas-actions.css'
 
@@ -19,13 +19,15 @@ export function HistoryControls({undo,redo}:CanvasHistory){
 type Actions=CanvasHistory & {
   add?:()=>void; fit:()=>void; restore?:()=>void; remove?:()=>void; clear:()=>void
   disconnect?:(id:string)=>void
+  result?:(id:string)=>void
+  edit?:(id:string)=>void
   shortcut?:(event:KeyboardEvent)=>void
 }
 
 export function useCanvasActions(stage:RefObject<HTMLDivElement|null>,actions:Actions){
   const {t}=useLanguage()
   const menu=useRef<HTMLDivElement>(null)
-  const [point,setPoint]=useState<{x:number;y:number;wire?:string}>()
+  const [point,setPoint]=useState<{x:number;y:number;wire?:string;node?:string}>()
   const close=()=>setPoint(undefined)
   function show(e:{clientX:number;clientY:number;preventDefault:()=>void},wire?:string){
     e.preventDefault()
@@ -34,6 +36,16 @@ export function useCanvasActions(stage:RefObject<HTMLDivElement|null>,actions:Ac
     if(rect)setPoint({x:e.clientX-rect.left,y:e.clientY-rect.top,wire})
   }
   const wire=point?.wire
+  const node=point?.node
+  function showNode(target:Element,id:string){
+    const rect=stage.current?.getBoundingClientRect()
+    const tile=target.getBoundingClientRect()
+    actions.clear()
+    if(rect)setPoint({x:tile.right-rect.left+6,y:tile.top-rect.top,node:id})
+  }
+  useEffect(()=>{
+    if(node)menu.current?.querySelector('button')?.focus({preventScroll:true})
+  },[node])
   const remove=wire ? ()=>actions.disconnect?.(wire) : actions.remove
   // Touchscreens without a secondary button use a stationary long press.
   useEffect(()=>{
@@ -112,7 +124,10 @@ export function useCanvasActions(stage:RefObject<HTMLDivElement|null>,actions:Ac
       window.removeEventListener('pointerdown',outside,true)
     }
   })
-  const items=point?.wire?[
+  const items=node?[
+    [Eye,t('Xem kết quả','View result'),()=>actions.result?.(node),''],
+    [Pencil,t('Chỉnh sửa','Edit'),actions.edit?()=>actions.edit?.(node):undefined,''],
+  ] as const:point?.wire?[
     [Unplug,t('Gỡ kết nối','Disconnect'),remove,'Del']
   ] as const:[
     [Shapes,t('Thêm kỹ năng','Add skill'),actions.add,''],
@@ -128,5 +143,5 @@ export function useCanvasActions(stage:RefObject<HTMLDivElement|null>,actions:Ac
         <Icon size={16}/>{label}{shortcut&&<kbd>{shortcut}</kbd>}
       </button>)}
   </div>
-  return {show,close,popup}
+  return {show,showNode,close,popup}
 }

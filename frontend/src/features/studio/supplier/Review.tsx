@@ -1,3 +1,4 @@
+import { EditStep } from '../NodeResult'
 import './gmail.css'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDownUp, BadgeCheck, ChevronLeft, ChevronRight, CircleX, File, Menu, Minus, Pencil, Search, SlidersHorizontal, Star, X, ArrowUpRight, Check, CheckCheck, CircleCheck, Inbox, Link2, LockKeyhole, Send, ShieldCheck, Trash2 } from 'lucide-react'
@@ -8,7 +9,7 @@ import { SymbolIcon } from './SymbolIcon'
 import { maskLocal } from './privacy'
 import type { Command, Row, Tracker } from './types'
 
-type Props = { state:Tracker; busy:boolean; locked:boolean; onCommand:(c:Command)=>void }
+type Props = { onEdit?:()=>void; state:Tracker; busy:boolean; locked:boolean; onCommand:(c:Command)=>void }
 function Links({row}:{row:Row}) {
   const {t} = useLanguage()
   return <div className="sd-sources">
@@ -27,7 +28,7 @@ export function SheetTable({state,label,sample=false}:{
   return <SheetWindow state={state} label={label} sample={sample} sources={row=><Links row={row}/>}/>
 }
 
-export function Sheet({state,busy,locked,onCommand,close}:Props & {close:()=>void}) {
+export function Sheet({state,busy,locked,onCommand,close,onEdit}:Props & {close:()=>void}) {
   const {t} = useLanguage()
   const review = state.phase === 'review'
   const preview = state.phase === 'preview'
@@ -36,6 +37,7 @@ export function Sheet({state,busy,locked,onCommand,close}:Props & {close:()=>voi
     <SheetTable state={state} label={preview?t('Chạy thử','Preview'):t('Đã chạy','Run')}/>
     <footer>
       <span><ShieldCheck/>{t('Xác nhận toàn bộ bảng. Việc ký vẫn do người có thẩm quyền thực hiện.', 'Review covers the full sheet. Signing remains a human decision.')}</span>
+      <EditStep onEdit={onEdit}/>
       {locked && (preview || review) ? <button className="sd-blue" disabled={busy} onClick={()=>onCommand({action:preview?'run':'review'})}>
         <CheckCheck/>{preview?t('Duyệt và chạy','Approve & run'):draftCount
           ? t('Xác nhận và soạn '+draftCount+' thư','Confirm & draft '+draftCount+' emails')
@@ -45,7 +47,7 @@ export function Sheet({state,busy,locked,onCommand,close}:Props & {close:()=>voi
   </>
 }
 
-export function Gmail({state,busy,locked,onCommand}:Props) {
+export function Gmail({state,busy,locked,onCommand,onEdit}:Props) {
   const {t,vi} = useLanguage()
   const [id,select] = useState(()=>state.drafts.find(d=>d.status==='pending'||d.status==='approved')?.id ?? '')
   const composer = useRef<HTMLDialogElement>(null)
@@ -103,6 +105,7 @@ export function Gmail({state,busy,locked,onCommand}:Props) {
         <button type="button" aria-label={t('Chỉ xem thư nháp','Filter drafts')} aria-pressed={folder==='pending'}
           onClick={()=>show(folder==='pending'?'all':'pending')}><SlidersHorizontal/></button>
       </label>
+      <EditStep onEdit={onEdit}/>
       <div className="gm-avatar" aria-label="Procurement">MA</div>
     </div>
     <div className="gm-body">

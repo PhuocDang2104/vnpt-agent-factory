@@ -1,3 +1,4 @@
+import { sourceDocs, systems } from './stepOutput'
 import { NodeLog, publishTrace } from '../runtimeTrace'
 import { resolveChain } from './flow'
 import { supplierId, type Command, type Row, type Tracker } from './types'
@@ -18,11 +19,10 @@ export function reportSupplier(state:Tracker,command?:Command){
   if(action==='preview'||action==='automatic'){
     const joined=evidence?.join
     if(!joined)return
-    const sources=[['ariba','SAP Ariba'],['risk','Risk platform'],['suppliers','Supplier register']]
-    if(config.mail)sources.push(['mail','Email'])
+    const sources=Object.entries(systems).filter(([id])=>id!=='mail'||config.mail)
     const inputs:string[]=[],parents:string[]=[]
     for(const [node,system] of sources){
-      const docs=joined.flatMap(row=>row.sources.filter(s=>s.system===system))
+      const docs=sourceDocs(joined,system)
       const values=docs.map(({id,summary})=>id+' · '+summary)
       log.begin(node,'source',docs.map(s=>s.id),[],system)
       log.end(values)

@@ -1,5 +1,9 @@
 # Canvas skill presets
 
+## Canvas node interactions
+
+Click or press Enter on a node to read its output in a modal. Before a run or when a step is skipped, show the state explicitly. Read only values from the current execution or the matching Tracker revision. Never invoke a model, run an action or fabricate intermediate rows when inspecting a step. Native sheets, documents and human review keep their own viewers. Only Edit opens the configuration panel, from the result or the node menu. Locked steps remain read-only. Manage connections on the graph.
+
 A Studio workspace can store up to 100 named node configurations in the existing versioned `Change.items.presets` array. Anonymous sessions use employee-scoped browser storage. A preset has a stable UUID, a name, a tool key, and optional, bounded settings. The library reads a snapshot and writes through the existing conflict checks. A successful write is required before reporting success.
 
 - Canvas presets use `skill` with a Studio skill key. Only allowlisted parameters travel with the node, such as a template, a filter, the mode of a branch, a messaging channel, a validated recipe or report rules. Source rows, attachments, table contents, credentials, graph identifiers, wires and run state stay out of the library.

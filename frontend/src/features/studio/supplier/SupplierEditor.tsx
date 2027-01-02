@@ -53,8 +53,8 @@ export function SupplierEditor({launch,back,showActivity,hiddenPanel,openQuery}:
   const positions = useSyncExternalStore(subscribe,()=>store.read<NodePositions>('supplierPositions') ?? emptyPositions)
   const undo = useSyncExternalStore(subscribe,()=>store.trackerUndo)
   const redo = useSyncExternalStore(subscribe,()=>store.trackerRedo)
-  const [modal,setModal] = useState({name:'' as Panel,revision:0})
-  const open = (name:Panel)=>setModal({name,revision:state.revision})
+  const [modal,setModal] = useState<{name:Panel;revision:number;edit?:()=>void}>({name:'',revision:0})
+  const open = (name:Panel,edit?:()=>void)=>setModal({name,revision:state.revision,edit})
   const panel = modal.name
   const [skills,showSkills]=useState(false)
   const [action,change] = useState<Command['action']>()
@@ -126,6 +126,8 @@ export function SupplierEditor({launch,back,showActivity,hiddenPanel,openQuery}:
     replace:t('Chạy thử lại?','Start another preview?'),
   }
   const review = {state,busy,locked,onCommand:command}
+  const editStep = modal.edit && !pending && !busy && state.revision===modal.revision
+    ? () => { close(); modal.edit?.() } : undefined
   const history={
     undo:!undo||working||pending?undefined:()=>store.travelTracker(false),
     redo:!redo||working||pending?undefined:()=>store.travelTracker(true)
@@ -142,13 +144,13 @@ export function SupplierEditor({launch,back,showActivity,hiddenPanel,openQuery}:
       skills={skills} closeSkills={()=>showSkills(false)} onTask={()=>open('task')}
       onPositions={p=>void store.write({supplierPositions:p})} onActivity={showActivity}
       schedule={<TrackerSchedule tracker={tracker} canvas disabled={working} />}
-      onSheet={()=>open('sheet')} onGmail={()=>open('gmail')} onSettings={()=>open('settings')}/>
+      onSheet={edit=>open('sheet',edit)} onGmail={edit=>open('gmail',edit)} onSettings={()=>open('settings')}/>
     {panel && <Window name={panel} title={labels[panel]} close={close} busy={working}>
       {panel === 'task' && <TaskReview {...review}/>}
       {panel === 'settings' && <Settings config={config} save={c=>{save(c);close()}}
         pending={pending} busy={busy} confirm={confirm} close={close}/>}
-      {panel === 'sheet' && <Sheet {...review} close={close}/>}
-      {panel === 'gmail' && <Gmail key={state.runId} {...review}/>}
+      {panel === 'sheet' && <Sheet {...review} onEdit={editStep} close={close}/>}
+      {panel === 'gmail' && <Gmail key={state.runId} {...review} onEdit={editStep}/>}
       {panel === 'replace' && <div className="sd-pad">
         <h2>{labels.replace}</h2>
         <p>{t('Lần chạy thử mới sẽ thay thế bảng và các thư chưa gửi, đồng thời tắt lịch hiện tại. Lịch sử và thư đã gửi vẫn được giữ.',

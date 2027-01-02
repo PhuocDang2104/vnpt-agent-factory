@@ -139,6 +139,7 @@ test('Directory runs, repeats and opens a tracker preview without auto-approval'
       if(!calls&&!i){
         const node=p.locator('.react-flow__node[data-id="feed-b"]')
         await node.click({button:'right'})
+        await p.locator('.canvas-actions').getByRole('button',{name:'Edit',exact:true}).click()
         const platform=p.getByRole('combobox',{name:'Platform',exact:true})
         await expect(platform).toHaveValue('facebook')
         await platform.selectOption('x')

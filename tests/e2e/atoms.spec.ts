@@ -510,6 +510,7 @@ test('AI skills can be saved, used in Query and routed from Zalo to a preview', 
   await expect(page.locator('.side-tabs .agent-settings')).toBeEnabled({ timeout: 35000 })
   await click('Close panel')
   await page.locator('.kind-smartbotReply').click({button:'right'})
+  await page.locator('.canvas-actions').getByRole('button',{name:'Edit',exact:true}).click()
   await page.getByLabel('Messaging channel').selectOption('Telegram')
   await page.getByLabel('Draft template').fill('Đã nhận tin mẫu. Chuyên viên sẽ phản hồi sau khi kiểm tra.')
   await click('Run')

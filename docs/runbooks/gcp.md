@@ -165,6 +165,8 @@ Muốn đưa kiểm thử trở lại luồng tự động, thêm các bước n
 
 ### Dọn image cũ
 
+Lệnh `build` trên main chỉ dựng giao diện Studio công khai. Lệnh `private` dựng giao diện nội bộ với cờ riêng trước khi khởi động. Lệnh `package-private` vẫn yêu cầu đúng phiên bản đã chạy nội bộ. Giữ nguyên kiểm tra TypeScript, OCR, health check, smoke và khả năng rollback.
+
 Trước mỗi lần build, bộ triển khai chạy `bash scripts/vnpt-gcp clean`. Lệnh này xóa image cũ của ATOMS và giữ lại:
 
 - bản đang chạy, bản ngay trước đó tại `deploy/previous` và ba bản build web mới nhất
