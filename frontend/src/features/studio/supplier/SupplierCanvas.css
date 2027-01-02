@@ -80,17 +80,6 @@
 .supplier-symbol > svg { width: 35px; height: 35px }
 .supplier-tile[data-node="ariba"] .supplier-symbol > svg { width: 52px; height: 42px }
 .supplier-tile:is([data-node="gmail"],[data-node="sheet"]) .supplier-symbol > svg { width: 41px; height: 41px }
-.supplier-symbol > img {
-  position: absolute;
-  top: -11px;
-  right: -12px;
-  width: 21px;
-  height: 21px;
-  padding: 2px;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--paper);
-}
 .supplier-tile:hover .supplier-symbol { transform: scale(1.08) }
 .supplier-caption {
   position: absolute;
@@ -220,14 +209,6 @@
 .supplier-inspector-title > svg { width: 26px; height: 26px; color: var(--primary) }
 .supplier-inspector-title button { width: 30px; height: 30px; margin-left: auto; color: var(--sub) }
 .supplier-inspector p { font-size: 13px; color: var(--sub); overflow-wrap: anywhere }
-.supplier-inspector-skill {
-  border-radius: 10px;
-  background: var(--board);
-  font-size: 12px;
-  padding: 10px;
-}
-.supplier-inspector-skill img { width: 22px; height: 22px }
-.supplier-inspector-skill small { display: block; color: var(--sub); font-size: 11px }
 .supplier-inspector-actions button {
   color: var(--primary);
   font-size: 13px;

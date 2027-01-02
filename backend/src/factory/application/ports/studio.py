@@ -71,7 +71,29 @@ class Bundle(Model):
 NodeSkill = Native | Literal["operation", "output", "recipe", "context", "tableStep"]
 
 
+class SkillProfile(Model):
+    """Design preferences only. No endpoint, credentials or execution authority."""
+    prompt: str = Field(max_length=2000)
+    model: Literal["auto", "qwen-plus", "qwen-flash", "qwen-asr", "qwen-tts", "kimi-pro", "nemotron-super"]
+
+    def check_skill(self, skill: str | None):
+        models = {
+            "stt": {"qwen-asr"},
+            "tts": {"qwen-tts"},
+            "vision": {"qwen-flash", "qwen-plus"},
+            "ocr": {"qwen-flash", "qwen-plus"},
+            "imageInput": {"qwen-flash", "qwen-plus"},
+            "documentInput": {"qwen-flash", "qwen-plus"},
+        }
+        text = {"analyze", "model", "tableReport", "conversationSummary", "informationExtraction",
+                "documentSummary", "sentiment", "smartbotRag", "smartbotReply", "smartbotNotify"}
+        valid = {"qwen-plus", "qwen-flash", "kimi-pro", "nemotron-super"} if skill in text else models.get(skill)
+        if not valid or self.model != "auto" and self.model not in valid:
+            raise ValueError("Incompatible model for skill")
+
+
 class NodeData(Model):
+    profile: SkillProfile | None = Field(None, exclude_if=lambda value: value is None)
     model_config = ConfigDict(serialize_by_alias=True)
     skill: NodeSkill
     register_spec: Register | None = Field(None, alias="register")
@@ -80,6 +102,12 @@ class NodeData(Model):
     label: str | None = None
     text: Content | None = None
     channel: Literal["Zalo", "Facebook", "Viber", "Telegram"] | None = None
+
+    @model_validator(mode="after")
+    def compatible(self):
+        if self.profile:
+            self.profile.check_skill(self.skill)
+        return self
 
 
 class Position(Model):
@@ -117,7 +145,58 @@ ScheduleDays = Annotated[
 ]
 
 
+class TrackerFilter(Model):
+    minDays: int = Field(ge=0, le=365)
+    limit: int = Field(ge=1, le=100)
+    activeOnly: bool
+    readyOnly: bool
+    sort: Literal["age", "supplier"]
+
+
+class TrackerReminder(Model):
+    reminderDays: int = Field(ge=0, le=365)
+    language: Literal["en", "vi"]
+
+
+class SavedSkill(Model):
+    id: Annotated[str, Field(pattern=r"^[a-f0-9-]{36}$")]
+    name: Annotated[str, Field(min_length=1, max_length=48)]
+    skill: NodeSkill | None = None
+    tracker: SupplierNode | None = None
+    profile: SkillProfile | None = None
+    value: Annotated[str, Field(max_length=6000)] | None = None
+    channel: Literal["Zalo", "Facebook", "Viber", "Telegram"] | None = None
+    recipe: Recipe | None = None
+    reportRules: ReportRules | None = None
+    filters: TrackerFilter | None = None
+    reminder: TrackerReminder | None = None
+
+    @model_validator(mode="after")
+    def portable(self):
+        if (self.skill is None) == (self.tracker is None) or not self.name.strip():
+            raise ValueError("Choose one named skill")
+        if self.profile:
+            self.profile.check_skill(self.skill)
+        if self.filters and self.tracker != "filter" or self.reminder and self.tracker != "gmail":
+            raise ValueError("Tracker settings must match the step")
+        if self.recipe and (self.recipe.base or "recipe") != self.skill or self.skill == "recipe" and not self.recipe:
+            raise ValueError("Recipe does not match the skill")
+        if self.reportRules and self.skill != "tableReport":
+            raise ValueError("Report rules require a table report")
+        if self.channel and self.skill not in {"smartbotIn", "smartbotNotify", "smartbotReply"}:
+            raise ValueError("Channel requires a messaging skill")
+        modes = {"@posts", "@calls", "@recordings", "@library", "@rubric", "@verify-posts",
+                 "@verify-calls", "@pulse", "@call-rank"}
+        if self.value is not None and self.skill not in {
+            "limit", "filter", "model", "apify", "hitl", "smartbotReply", "smartbotNotify"
+        } and self.value not in modes:
+            raise ValueError("Sample inputs cannot be stored in presets")
+        return self
+
+
 class SupplierConfig(Model):
+    profiles: dict[Literal["summary", "extract"], SkillProfile] = Field(
+        default_factory=dict, exclude_if=lambda value: not value)
     minDays: int = Field(default=0, ge=0, le=365)
     limit: int = Field(default=50, ge=1, le=100)
     activeOnly: bool = False
@@ -144,6 +223,8 @@ class SupplierConfig(Model):
 
     @model_validator(mode="after")
     def wiring(self):
+        for step, profile in self.profiles.items():
+            profile.check_skill("conversationSummary" if step == "summary" else "informationExtraction")
         if len(set(self.removed)) != len(self.removed):
             raise ValueError("Repeated deleted step")
         if len(set(self.tools)) != len(self.tools) or len(set(self.checks)) != len(self.checks):
@@ -452,6 +533,7 @@ Rows = TypeAdapter(Annotated[list[Row], Field(max_length=5000)])
 kinds = {key: TypeAdapter(schema) for key, schema in {
     "session": Session, "flow": Graph, "desk": Desk, "layout": dict[Key, int],
     "recipes": list[Recipe], "sets": list[Bundle],
+    "presets": Annotated[list[SavedSkill], Field(max_length=100)],
 }.items()}
 # Approval tiles have independent positions, including while disconnected.
 # Their layout keys are never executable SupplierNodes or allowed wire endpoints.
@@ -492,7 +574,7 @@ class Change(BaseModel):
             if key in supplier_items:
                 value = supplier_items[key].validate_python(body, strict=True)
                 if key == "supplierConfig" and SupplierConfig.model_fields.keys() - value.model_fields_set - {
-                        "checks", "mailSummary", "minute", "scheduleDays", "verifySend", "reviewDraft",
+                        "profiles", "checks", "mailSummary", "minute", "scheduleDays", "verifySend", "reviewDraft",
                         "reviewSheet", "removed", "tools", "wires"}:
                     raise ValueError("Incomplete supplier configuration")
                 continue

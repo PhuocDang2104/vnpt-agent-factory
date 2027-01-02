@@ -46,7 +46,7 @@ export const catalog = {
 } as const
 export type Skill = keyof typeof catalog
 export type Choice = Exclude<Skill, 'recipe'> | Recipe
-export type Block = Node<{ skill: Skill; recipe?: Recipe; label?: string; text?: string; channel?: Channel; register?:Register
+export type Block = Node<{ skill: Skill; profile?: import('./skillPresets').SkillProfile; recipe?: Recipe; label?: string; text?: string; channel?: Channel; register?:Register
   reportRules?: import('./inputReport').ReportRule[] }, 'skill'>
 export type Graph = { nodes: Block[]; edges: Edge[] }
 export type Execution = { order: string[]; values: Record<string, string[]>; lines: string[]; waiting?: string; sheet?: SheetOutput }

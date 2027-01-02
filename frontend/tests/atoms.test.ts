@@ -19,7 +19,7 @@ describe('ATOMS · AI tools', () => {
   it('indexes every service and previews documents, conversations and sentiment locally', () => {
     expect(validSet({ name: 'AI tools', skills: aiKeys })).toBe(true)
     expect(skillGroups([], false, 'boc tach').at(-1)?.items).toEqual(['informationExtraction'])
-    expect(skillGroups([], false, 'social intelligence').at(-1)?.items).toEqual(['vnSocial', 'sentiment'])
+    expect(skillGroups([], false, 'social intelligence').flatMap(group => group.items)).toEqual(['vnSocial', 'sentiment'])
     const fields = evaluate(sample('ocr', 'informationExtraction', 'documentSummary'), ['unrelated']).lines
     expect(fields).toHaveLength(1)
     expect(fields[0]).toContain('Invoice = INV-72')

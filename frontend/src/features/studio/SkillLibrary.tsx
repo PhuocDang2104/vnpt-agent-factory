@@ -22,6 +22,12 @@ import { isAi } from './aiSkills'
 import { useLanguage } from './language'
 import { enterpriseEnabled } from './deployment'
 import { EnterpriseSkills } from './EnterpriseSkills'
+import { usePresets } from './usePresets'
+import { modelNames, type Preset } from './skillPresets'
+import { supplierBlocks } from './supplier/flow'
+import { defaults } from './supplier/types'
+import { SymbolIcon } from './supplier/SymbolIcon'
+import { skillName } from './skillCatalog'
 import { RagPreview } from './RagPreview'
 
 type Props = {
@@ -222,9 +228,20 @@ export function SkillLibrary({ work, openQuery, search, clear, startPip }: Props
   const [view, setView] = useState<View>()
   const [removing, remove] = useState<Recipe | SkillSet>()
   const [error, warn] = useState('')
+  const {items:presets, remove:removePreset} = usePresets()
+  const [opened, inspect] = useState<Preset>()
+  const [deleting, confirm] = useState(false)
+  const [pending, wait] = useState(false)
   const groups = skillGroups(work.recipes, false, search)
-  const otherCategories = groups.map(g => g.name).filter(name => name !== 'AI tools')
+  const categories = groups.map(g => g.name)
   const query = clean(search.trim())
+  function presetLabel(item:Preset) {
+    if (item.tracker) return supplierBlocks(defaults,t)[item.tracker].title
+    return skillName(item.skill!,vi)
+  }
+  const preferred = (item:Preset) => item.profile && item.profile.model !== 'auto' ? modelNames[item.profile.model] : ''
+  const savedItems = group === 'All' || group === 'Saved' ? presets.filter(item =>
+    clean([item.name,presetLabel(item),preferred(item)].join(' ')).includes(query)) : []
   const liveRegistry = paQueryEnabled && !guidePreview
   const registry = useRegistry(liveRegistry,query)
   const [selection, select] = useState<PipSelection>({family:'business'})
@@ -253,7 +270,7 @@ export function SkillLibrary({ work, openQuery, search, clear, startPip }: Props
     if (!items) return null
     return (
       <section key={name} data-group={name} aria-label={groupLabel(name, vi)}>
-        <h3>{name === 'AI tools' && <img width="24" height="24" src="/ai-tools.svg#symbol" alt="" />}{groupLabel(name, vi)} <span>{items.length}</span></h3>
+        <h3>{groupLabel(name, vi)} <span>{items.length}</span></h3>
         <div className="tool-options">
           {items.map((item, i) => {
             const guide = skillGuide(item, vi)
@@ -265,7 +282,7 @@ export function SkillLibrary({ work, openQuery, search, clear, startPip }: Props
       </section>
     )
   }
-  const close = () => { setView(undefined); remove(undefined); warn('') }
+  const close = () => { setView(undefined); remove(undefined); warn(''); inspect(undefined); confirm(false) }
   function saved() { close(); clear(); filter('All') }
   function createSet(item?: Tool) { setView({ type: 'set', skills: item ? [item] : [] }) }
   function confirmDelete(item: Recipe | SkillSet) {
@@ -284,7 +301,7 @@ export function SkillLibrary({ work, openQuery, search, clear, startPip }: Props
       </div>
       <div ref={browser} className="skill-browser work-scroll">
         <div className="skill-categories" role="group" aria-label={t('Danh mục kỹ năng', 'Skill categories')}>
-          {['All', ...(liveRegistry ? ['Pip'] : []), 'AI tools', ...otherCategories].map(label => label === 'Pip' ? (
+          {['All', ...(presets.length || group==='Saved' ? ['Saved'] : []), ...(liveRegistry ? ['Pip'] : []), ...categories].map(label => label === 'Pip' ? (
             <button key={label} className="pip-category" aria-pressed={group==='Pip'} onClick={() => chooseGroup('Pip')}
               aria-label="Pip · Factory" data-short="Pip"><Pip motion="idle"/><span>Pip · Factory</span></button>
           ) : (
@@ -295,10 +312,18 @@ export function SkillLibrary({ work, openQuery, search, clear, startPip }: Props
             </button>
           ))}
         </div>
+        {savedItems.length > 0 && <section data-group="Saved">
+          <h3>{t('Kỹ năng đã lưu','Saved skills')} <span>{savedItems.length}</span></h3>
+          <div className="tool-options">
+            {savedItems.map(item => <Tile key={item.id} title={item.name}
+              detail={[presetLabel(item),preferred(item) || (item.tracker ? 'Supplier Status Tracker' : 'Canvas')].join(' · ')}
+              icon={item.tracker ? <SymbolIcon id={item.tracker}/> : <Glyph skill={item.skill!}/>}
+              skill={item.skill ?? item.tracker} onClick={() => inspect(item)}/>)}
+          </div>
+        </section>}
         {showPip && <RegistryView
           registry={registry} query={query} selection={group==='Pip' ? selection : undefined} select={browsePip}
           startPip={startPip} detail={item => setView({type:'detail',item})}/>}
-        {renderGroup('AI tools')}
         {enterpriseEnabled && group==='All' && <EnterpriseSkills filter={search} policies={work.bank?.policies}/>}
         {sets.length > 0 && <section aria-label={t('Bộ kỹ năng đã lưu', 'Saved skill sets')}>
           <h3>{t('Bộ kỹ năng', 'Skill sets')} <span>{sets.length}</span></h3>
@@ -308,9 +333,40 @@ export function SkillLibrary({ work, openQuery, search, clear, startPip }: Props
               onClick={() => setView({ type: 'set', set, skills: set.skills })} />)}
           </div>
         </section>}
-        {group !== 'Pip' && !visible.length && !sets.length && !pipContent && <p role="status">{t('Không tìm thấy kỹ năng. Thử tên hoặc danh mục khác.', 'No matching skills. Try another name or category.')}</p>}
-        {otherCategories.map(renderGroup)}
+        {group !== 'Pip' && !visible.length && !savedItems.length && !sets.length && !pipContent && <p role="status">{t('Không tìm thấy kỹ năng. Thử tên hoặc danh mục khác.', 'No matching skills. Try another name or category.')}</p>}
+        {categories.map(renderGroup)}
       </div>
+      {opened && <LibraryDialog title={opened.name} dismiss={close}>
+        <section className="skill-explainer preset-detail">
+          <h3>{presetLabel(opened)}</h3>
+          {opened.profile && <p>{preferred(opened) || t('Theo cài đặt workspace','Workspace default')}</p>}
+          {opened.profile?.prompt && <p>{opened.profile.prompt}</p>}
+          {opened.channel && <p>{opened.channel}</p>}
+          {opened.value && !opened.value.startsWith('@') && <p>{opened.value}</p>}
+          {opened.filters && <p>{supplierBlocks({...defaults,...opened.filters},t).filter.detail}</p>}
+          {opened.reminder && <p>{supplierBlocks({...defaults,...opened.reminder},t).gmail.subtitle}</p>}
+        </section>
+        <p>{opened.tracker ? t('Mở Supplier Status Tracker, chọn Thêm kỹ năng rồi chọn kỹ năng này để dùng lại.',
+          'Open Supplier Status Tracker and choose this skill under Add skill.')
+          : t('Mở Canvas và kéo kỹ năng từ Thêm kỹ năng vào quy trình. Các kết nối sẽ do bạn chọn.',
+          'Open Add skill on Canvas and drag this skill into your workflow. Choose the connections there.')}</p>
+        {deleting && <p>{t('Xóa khỏi thư viện? Các workflow hiện có vẫn giữ bản riêng.',
+          'Remove from the library? Existing workflows keep their copies.')}</p>}
+        {error && <p role="alert">{error}</p>}
+        <div className="skill-actions">
+          <button disabled={pending} onClick={async () => {
+            if (!deleting) return confirm(true)
+            wait(true)
+            try {
+              await removePreset(opened)
+              if (presets.length === 1) filter('All')
+              close()
+            } catch (e) { warn((e as Error).message) }
+            finally { wait(false) }
+          }}><Trash2/>{deleting?t('Xác nhận xóa','Confirm removal'):t('Xóa khỏi thư viện','Remove from library')}</button>
+          <button className="primary" disabled={pending} onClick={close}>{deleting?t('Hủy','Cancel'):t('Xong','Done')}</button>
+        </div>
+      </LibraryDialog>}
       {view?.type === 'new' && <LibraryDialog title={t('Tạo kỹ năng', 'Create skill')} dismiss={close}>
         <SkillForm work={work} preview submit={t('Lưu kỹ năng', 'Save skill')} saved={saved} />
       </LibraryDialog>}

@@ -54,7 +54,7 @@ import {
   evaluate,
   catalog,
   checkWorker,
-  isSource,
+  isSource, modelSkill,
   promptChange,
   UnknownGraphEdit,
   workerSteps,
@@ -66,10 +66,13 @@ import {
   type Choice,
 } from './pipeline'
 
+import { SkillInspector } from './SkillInspector'
+import { isBranchMode, insertPreset, presetMime, type Preset, portable, modelNames } from './skillPresets'
+import { usePresets } from './usePresets'
 import { available, Glyph, SkillShelf } from './SkillShelf'
 import { useLanguage } from './language'
-import { skillName, skillSummary } from './skillCatalog'
-import { channelSkill, channels, isChannel, isAi, aiOutput } from './aiSkills'
+import { isLibraryTool, skillName, skillSummary } from './skillCatalog'
+import { channelSkill, channels, isChannel, aiOutput } from './aiSkills'
 import { craftRecipe, describeRecipe, skillRequest, validRecipe } from './recipes'
 
 const hintsVi: Record<Block['data']['skill'], string> = {
@@ -100,7 +103,8 @@ function SkillNode({ data, selected, sourcePosition, targetPosition }: NodeProps
     : (text === '@posts' || text === '@calls') && ['conversationSummary', 'documentSummary'].includes(skill)
       ? t('Tóm tắt', 'AI Summary') : undefined
   const name = fixed ?? (label ? builtInLabel(label, vi && !data.recipe) : skill === 'hitl' ? 'HITL' : skillName(skill, vi))
-  const hint = productTourEnabled && text===chatOutput ? 'One row per request'
+  const hint = data.profile && data.profile.model !== 'auto' ? modelNames[data.profile.model]
+    : productTourEnabled && text===chatOutput ? 'One row per request'
     : productTourEnabled && text===chatFields ? 'Split into columns'
     : skill === 'hitl' ? data.reviewLabel ?? t('Phê duyệt thủ công','Human approval')
     : feed ? platforms[feed] : text==='@library'?t('Kho âm thanh','Audio database')
@@ -136,9 +140,7 @@ function rankLabel(line:string){
   const row=readRank(line)
   return row?row.name+' · '+row.score+'/100 · '+(row.type==='call'?row.summary:row.mentions.map(m=>m.summary).join(' / ')):line
 }
-function isBranchMode(value?:string) {
-  return !!value && ['@posts','@calls','@recordings','@library','@rubric','@verify-posts','@verify-calls','@pulse','@call-rank'].includes(value)
-}
+
 const nodeTypes = { skill: SkillNode }
 // Animate a second stroke. The actual connection, its arrow and the row count
 // stay visible throughout playback, even on very short connections.
@@ -227,6 +229,7 @@ function Editor({
   const record = ops.records[desk.id] ?? initialRecord(desk)
   const rulesOnly = lockedRules(desk.session)
   const skills = available(work, rulesOnly)
+  const {items:presets} = usePresets()
   const defaults = () => defaultWorkflow(desk, record)
   const key = scoped('atomix.flow.v1.' + identity)
   const flowKey = 'flow:' + desk.id
@@ -436,7 +439,7 @@ function Editor({
   function changeText(text: string) {
     changeNode({ text })
   }
-  function changeNode(changes: Pick<Block['data'], 'channel' | 'text'>) {
+  function changeNode(changes: Pick<Block['data'], 'channel' | 'text' | 'profile'>) {
     if (blocked) return
     replace(
       {
@@ -446,10 +449,20 @@ function Editor({
       false,
     )
   }
-  function add(skill: Choice, position?: XYPosition) {
+  function add(skill: Choice | Preset, position?: XYPosition) {
     if (blocked) return
     try {
-      const next = addLooseSkill(diagram.draft,skill,position,vertical)
+      const preset = typeof skill === 'object' && 'id' in skill
+      if (preset && (!skill.skill || rulesOnly && modelSkill(skill.skill))) return
+      if (preset && skill.skill && ['output','context','operation','tableStep'].includes(skill.skill)) {
+        const match = graph.nodes.find(n => n.data.skill === skill.skill)
+        if (!match) throw Error(t('Bước này cần workflow tương thích.', 'This step requires a compatible workflow.'))
+        replace({...graph, nodes:graph.nodes.map(n => n === match ? {...n,data:{...n.data,label:skill.name}} : n)},false)
+        inspectNode(match.id)
+        return
+      }
+      const next = preset ? insertPreset(diagram.draft, skill, position, vertical)
+        : addLooseSkill(diagram.draft, skill, position, vertical)
       const tile = next.nodes.at(-1)!
       replace(next, !position || tile.position.y !== position.y)
       select(tile.id)
@@ -624,6 +637,12 @@ function Editor({
     disconnect:wiring.disconnect,
     clear:()=>{wiring.clear();clearNode()},
     shortcut:event=>{
+      if (event.target instanceof Element && event.target.matches('.react-flow__node') &&
+          (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
+        const id = event.target.getAttribute('data-id')
+        if (id) { event.preventDefault(); inspectNode(id) }
+        return
+      }
       if (beforeDrag.current || event.shiftKey || event.repeat) return
       if (event.key !== 'Enter' || !(event.target instanceof Element)) return
       if (event.target.matches('.react-flow__edge')) {
@@ -687,17 +706,20 @@ function Editor({
         ref: stage,
         className:'flow-stage editable-workflow',
         onDragOver: (e) => {
-          if (blocked || !e.dataTransfer.types.includes('application/atomix')) return
+          if (blocked || !e.dataTransfer.types.some(type => type === 'application/atomix' || type === presetMime)) return
           e.preventDefault()
           e.dataTransfer.dropEffect = 'copy'
         },
         onDrop: (e) => {
           e.preventDefault()
           const id = e.dataTransfer.getData('application/atomix')
-          if (blocked || !/^\d+$/.test(id) || !skills[Number(id)] || !api) return
+          const savedId = e.dataTransfer.getData(presetMime)
+          const choice = savedId ? presets.find(p => p.id === savedId && p.skill)
+            : /^\d+$/.test(id) ? skills[Number(id)] : undefined
+          if (blocked || !choice || !api) return
           const p = api.screenToFlowPosition({ x: e.clientX, y: e.clientY })
-          add(skills[Number(id)], vertical ? fromPortrait({x:p.x-portraitSize.width/2, y:p.y-portraitSize.height/2})
-            : {x:p.x-(skills[Number(id)]==='analyze'?92.5:41), y:p.y-41})
+          add(choice, vertical ? fromPortrait({x:p.x-portraitSize.width/2, y:p.y-portraitSize.height/2})
+            : {x:p.x-(choice==='analyze'?92.5:41), y:p.y-41})
         },
       }}
       canvas={
@@ -858,19 +880,16 @@ function Editor({
               </button>
             </div>
             {tab === 'Skills' ? (
-              <SkillShelf work={work} rulesOnly={rulesOnly} add={add} />
+              <SkillShelf work={work} rulesOnly={rulesOnly} add={add} addPreset={add} />
             ) : (
-              <div className="flow-scroll">
+              <div className="flow-scroll" key={selected}>
                 {current && (
-                  <>
-                    <h2>
-                      <Glyph skill={current.data.skill} />
-                      {title(current)}
-                    </h2>
-                    {!!current.data.reportRules?.length&&<ol>
-                      {current.data.reportRules.map((rule,index)=><li key={index}>{ruleText(rule,vi)}</li>)}
-                    </ol>}
-                    <p>{current.data.skill==='apify' ? t('Chọn nguồn bài đăng cho bước này.', 'Select a feed for this step.')
+                  <SkillInspector id={current.id} title={title(current)} icon={<Glyph skill={current.data.skill}/>}
+                    edges={diagram.edges} label={id => title(graph.nodes.find(n => n.id === id)!)}
+                    source={isSource(current.data.skill)} terminal={current.data.skill==='output'}
+                    disabled={blocked} disconnect={wiring.disconnect} data={portable(current.data)}
+                    apply={profile => changeNode({profile})}
+                    description={current.data.skill==='apify' ? t('Chọn nguồn bài đăng cho bước này.', 'Select a feed for this step.')
                       : current.data.text==='@verify-posts' ? t('Đối chiếu mã và liên kết nguồn. Dừng nếu có nội dung mâu thuẫn.', 'Check post IDs and links. Stop on conflicting evidence.')
                       : current.data.text==='@verify-calls' ? t('Kiểm tra mã, định dạng và lời thoại từng cuộc gọi.', 'Verify each call ID, format and transcript.')
                       : current.data.text==='@pulse' ? t('Ghép tóm tắt và cảm xúc theo bài đăng, rồi tính điểm từng nhà cung cấp.', 'Match summaries and sentiment by post, then score each supplier.')
@@ -878,9 +897,11 @@ function Editor({
                       : current.data.text==='@rubric' ? t('Kiểm tra việc ghi nhận, nhận trách nhiệm, hẹn giờ và xác nhận.', 'Check acknowledgement, ownership, deadline and confirmation.')
                       : current.data.text==='@library' ? t('Đọc các bản ghi thuộc tài khoản của bạn.', 'Read the recordings assigned to your account.')
                       : current.data.text==='@calls' && current.data.skill==='sentiment' ? t('Gắn nhãn cảm xúc cho từng bản chép lời.', 'Label the tone of each call transcript.')
-                      : current.data.recipe ? describeRecipe(current.data.recipe, vi) : isAi(current.data.skill) || current.data.skill === 'hitl'
-                      ? skillSummary(current.data.skill, vi) : nodeHint(current.data.skill, vi)}</p>
-                    {isAi(current.data.skill) && <p>{t('Xem trước trên máy · Không tải tệp lên hay gửi tin', 'Local preview · No upload or delivery')}</p>}
+                      : current.data.recipe ? describeRecipe(current.data.recipe, vi) : isLibraryTool(current.data.skill)
+                      ? skillSummary(current.data.skill, vi) : nodeHint(current.data.skill, vi)}>
+                    {!!current.data.reportRules?.length&&<ol>
+                      {current.data.reportRules.map((rule,index)=><li key={index}>{ruleText(rule,vi)}</li>)}
+                    </ol>}
                     {channelSkill(current.data.skill) && (
                       <label>{t('Kênh Messaging', 'Messaging channel')}
                         <select value={current.data.channel} onChange={e => {
@@ -949,23 +970,6 @@ function Editor({
                         </label>
                       )
                     )}
-                    <h3>{t('Đầu vào đã kết nối', 'Connected inputs')}</h3>
-                    {isSource(current.data.skill) && <p>{t('Bước lấy dữ liệu nguồn', 'Source node')}</p>}
-                    {diagram.edges
-                      .filter((e) => e.target === selected)
-                      .map((edge) => (
-                        <button
-                          key={edge.id}
-                          className="flow-log"
-                          disabled={blocked}
-                          title={t('Ngắt kết nối đầu vào', 'Disconnect input')}
-                          onClick={() => wiring.disconnect(edge.id)}
-                        >
-                          {title(graph.nodes.find((n) => n.id === edge.source)!)}
-                          <span className="flex" />
-                          <X />
-                        </button>
-                      ))}
                     {result && complete(current.id) && !running && (
                       <button className="flow-upgrade" onClick={() => view(current.id)}>
                         {t('Xem đầu ra','View output')} · {result.values[current.id].length}
@@ -981,7 +985,7 @@ function Editor({
                         {t('Xóa kỹ năng', 'Remove skill')}
                       </button>
                     )}
-                  </>
+                  </SkillInspector>
                 )}
               </div>
             )}

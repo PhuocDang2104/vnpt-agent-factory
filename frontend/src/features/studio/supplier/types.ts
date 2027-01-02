@@ -9,6 +9,7 @@ export type ReviewStep = Processor| 'ariba'|'risk'|'suppliers'|'mail'|'extract'|
 export type NodeId = ReviewStep|'sheet'|'gmail'|'send'
 export type Link = [NodeId,NodeId]
 export type Config = {
+  profiles?: Partial<Record<'summary'|'extract', import('../skillPresets').SkillProfile>>
   minDays:number; limit:number; activeOnly:boolean; owner:string; readyOnly:boolean
   reminderDays:number; language:'en'|'vi'; hour:number; sort:'age'|'supplier'
   removed?:Removable[]; tools?:Processor[]; wires?:Link[]|null; verifySend?:boolean; reviewDraft?:boolean; reviewSheet?:boolean

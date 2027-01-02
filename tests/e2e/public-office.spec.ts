@@ -564,10 +564,11 @@ test('Pip Factory tasks reuse the native tools and open an editable request with
   await page.goto('/?view=skills&lang=vi')
   const feature = page.locator('.pip-featured .pip-task')
   await expect(feature).toHaveCount(3)
+  await expect(page.locator('.pip-skills h3')).toContainText('Skill set')
   await expect(page.locator('.skill-categories button')).toHaveText([
-    'All', 'Pip · Factory', 'AI tools', 'Sources', 'Processing', 'Intelligence',
+    'All', 'Pip · Factory', 'Sources', 'Processing', 'Intelligence',
   ])
-  const ocr = page.locator('[data-group="AI tools"] [data-skill="ocr"]')
+  const ocr = page.locator('[data-group="Intelligence"] [data-skill="ocr"]')
   await ocr.click()
   const detail = page.locator('.skill-detail')
   const nativeName = await detail.locator('h2').innerText()

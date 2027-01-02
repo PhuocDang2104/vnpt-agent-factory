@@ -13,6 +13,9 @@ import {
   Activity, ArrowUpRight, Check, CirclePlay, FileCheck2, LoaderCircle, MailOpen,
   Maximize, Minus, Plus, RotateCcw, Settings2, Table2, X, Trash2, UserRoundCheck, Power,
 } from 'lucide-react'
+import { SkillInspector } from '../SkillInspector'
+import { trackerPreset, trackerTarget, applyTrackerPreset, presetMime, type Preset } from '../skillPresets'
+import { usePresets } from '../usePresets'
 import { toolType, optionalTools, type Choice, SkillPicker } from './SkillPicker'
 import { SymbolIcon } from './SymbolIcon'
 import { useLanguage } from '../language'
@@ -72,6 +75,11 @@ function SupplierTile({ data, dragging }: NodeProps<Tile>) {
     tabIndex={data.pending?-1:0} role="group"
     aria-label={[block.title, block.subtitle, notice].filter(Boolean).join(' · ')}
     onKeyDown={event => {
+      if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+        event.preventDefault()
+        event.currentTarget.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))
+        return
+      }
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault()
         data.open()
@@ -85,7 +93,6 @@ function SupplierTile({ data, dragging }: NodeProps<Tile>) {
     })}
     <span className="supplier-symbol">
       {isReview(id)?<UserRoundCheck/>:<SymbolIcon id={id}/>}
-      {block.skill && <img src="/ai-tools.svg#symbol" alt="AI tools" draggable={false}/>}
     </span>
     <span className="supplier-caption">
       <strong>{block.title}</strong>
@@ -127,6 +134,7 @@ export function SupplierCanvas({
   const board = useRef<HTMLDivElement>(null)
   const [api, setApi] = useState<Board>()
   const [size, resize] = useState({ width: 0, height: 0 })
+  const {items:presets} = usePresets()
   const [inspect, select] = useState<CanvasId>()
   const [drag, move] = useState<{ id: CanvasId; position: XYPosition }>()
   const [pulse, flash] = useState(false)
@@ -230,7 +238,7 @@ export function SupplierCanvas({
     }
     storeWires([...wire,[source,target]])
   }
-  const pick=(id:Choice,at?:XYPosition)=>{
+  const pick=(id:Choice,at?:XYPosition,preset?:Preset)=>{
     if(blockedEdit)return
     closeSkills();select(undefined);setWireError('')
     const point=at&&!stacked?{x:at.x-39,y:at.y-39}:undefined
@@ -240,7 +248,14 @@ export function SupplierCanvas({
       onPositions({...positions,[key]:freePosition(spots,point)})
       return
     }
-    if(spots.some(s=>s.id===id))return
+    if(spots.some(s=>s.id===id)){
+      if (preset) {
+        const next = applyTrackerPreset(config, preset)
+        if (next !== config) onConfig(next)
+        select(id)
+      }
+      return
+    }
     let next:Config
     const restore=config.removed?.find(key=>key===id)
     if(restore)next=restoreTrackerNode(config,restore)
@@ -250,7 +265,7 @@ export function SupplierCanvas({
     else return
     // Only Restore may reinstate wires. New tools start with no connections.
     if(!restore)next={...next,wires:[...links]}
-    onConfig(next,point||!restore?{...positions,[id]:freePosition(spots,point)}:undefined)
+    onConfig(preset ? applyTrackerPreset(next,preset) : next,point||!restore?{...positions,[id]:freePosition(spots,point)}:undefined)
   }
   const reached = (id: NodeId) => {
     if(checking||stopped)return spots.findIndex(s=>s.id===id)<=spots.findIndex(s=>s.id===state.holding)
@@ -414,13 +429,15 @@ export function SupplierCanvas({
   const fitLabel = t('Vừa màn hình', 'Fit workflow')
 
   return <div className="supplier-canvas" data-phase={phase} data-stacked={stacked} data-skills={skills}
-    onDragOver={e=>{if(e.dataTransfer.types.includes(toolType)){e.preventDefault();e.dataTransfer.dropEffect='copy'}}}
+    onDragOver={e=>{if(e.dataTransfer.types.includes(toolType) || e.dataTransfer.types.includes(presetMime)){e.preventDefault();e.dataTransfer.dropEffect='copy'}}}
     onDrop={e=>{
       const value=e.dataTransfer.getData(toolType)
-      const id=value==='hitl'?value:optionalTools.find(k=>k===value)
+      const savedId=e.dataTransfer.getData(presetMime)
+      const preset=presets.find(p=>p.id===savedId)
+      const id=preset ? trackerTarget(preset) : value==='hitl'?value:optionalTools.find(k=>k===value)
       if(!id||!api)return
       e.preventDefault()
-      pick(id,api.screenToFlowPosition({x:e.clientX,y:e.clientY}))
+      pick(id,api.screenToFlowPosition({x:e.clientX,y:e.clientY}),preset)
     }}
     onKeyDown={e=>{if(e.key==='Escape')clear()}}>
     <div className="supplier-board" ref={board}>
@@ -461,7 +478,7 @@ export function SupplierCanvas({
       <i/>{status}
       {schedule}
     </div>
-    {skills && <SkillPicker config={config} close={closeSkills} blocked={blockedEdit} select={pick}/>}
+    {skills && <SkillPicker config={config} close={closeSkills} blocked={blockedEdit} select={pick} presets={presets}/>}
     {(wireError||!wired&&(!stacked||!loose.length||missing))&&!skills&&!info&&<div className="wire-warning" role="status">
       {pickedEdge?
         <button disabled={blockedEdit} onClick={disconnect}>{t('Gỡ kết nối','Disconnect')}</button>
@@ -471,15 +488,24 @@ export function SupplierCanvas({
       {wireError&&<button aria-label={t('Đóng','Dismiss')} onClick={()=>setWireError('')}><X size={15}/></button>}
     </div>}
     {!skills && info && inspect && <aside className="supplier-inspector" data-focus={chosenGate?'gate':'node'} aria-label={info.title}>
-      <div className="supplier-inspector-title">
-        {isReview(inspect)?<UserRoundCheck/>:<SymbolIcon id={inspect}/>}<strong>{info.title}</strong>
-        <button aria-label={t('Đóng', 'Close')} onClick={() => select(undefined)}><X/></button>
-      </div>
-      <p>{info.detail}</p>
-      {info.skill && <div className="supplier-inspector-skill">
-        <img src="/ai-tools.svg#symbol" alt="AI tools"/>
-        <span>AI {info.skill}{hasSheet && state.provider && <small>{state.provider}</small>}</span>
-      </div>}
+      {fixed ? <>
+        <div className="supplier-inspector-title">
+          {isReview(inspect)?<UserRoundCheck/>:<SymbolIcon id={inspect}/>}<strong>{info.title}</strong>
+          <button aria-label={t('Đóng', 'Close')} onClick={() => select(undefined)}><X/></button>
+        </div>
+        <p>{info.detail}</p>
+      </> : <SkillInspector key={inspect} id={inspect} title={info.title} description={info.detail}
+        icon={isReview(inspect) ? <UserRoundCheck/> : <SymbolIcon id={inspect}/>}
+        close={<button className="icon" aria-label={t('Đóng', 'Close')} onClick={() => select(undefined)}><X/></button>}
+        edges={edges} label={id=>nodes.find(n=>n.id===id)?.data.block.title ?? id}
+        source={['ariba','suppliers','mail','risk'].includes(inspect)} terminal={inspect==='send'}
+        data={trackerPreset(isReview(inspect)?'hitl':inspect, config)} disabled={!!blockedEdit}
+        apply={profile=>{
+          if (!blockedEdit && (inspect==='summary'||inspect==='extract'))
+            onConfig({...config,profiles:{...config.profiles,[inspect]:profile}})
+        }}>
+        {info.skill && hasSheet && state.provider && <small>{state.provider}</small>}
+      </SkillInspector>}
       {!fixed&&chosenGate&&isReview(inspect)&&<>
         <label className="tracker-review-target">
           {t('Vị trí duyệt','Review point')}

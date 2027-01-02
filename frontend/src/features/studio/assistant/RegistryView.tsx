@@ -256,7 +256,7 @@ export function RegistryView({registry, selection, select, query, ...actions}: A
     if (!featured.length) return null
     const title = featured.some(x => x.family === 'approved')
       ? 'Pip Factory'
-      : t('Quy trình mẫu từ Pip', 'Sample workflows from Pip')
+      : t('Bộ kỹ năng', 'Skill set')
     return <section className="pip-skills" aria-label={title}>
       <h3><Pip motion="idle"/>{title}
         <button onClick={() => select({family:featured[0].family})}>{t('Xem tất cả','View all')}<ChevronRight/></button>

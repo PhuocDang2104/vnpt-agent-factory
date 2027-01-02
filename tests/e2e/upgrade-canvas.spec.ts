@@ -29,7 +29,7 @@ test('Enterprise Canvas shows real skill pins and sandbox state on each branch',
   await expect(skill.locator('.skill-caption')).toHaveCSS('position','absolute')
   await expect(agent.locator('.skill-caption')).toHaveCSS('position','static')
   await expect(page.locator('.sv-count')).toHaveText('6 nodes · 7 connections')
-  await expect(skill.getByRole('img',{name:'AI tools'})).toBeVisible()
+  await expect(skill.locator('svg').first()).toBeVisible()
   await steps.first().press('Enter')
   await expect(page.getByLabel('Workflow step',{exact:true})).toHaveValue('ocr')
   await model.click()

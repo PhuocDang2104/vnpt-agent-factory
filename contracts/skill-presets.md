@@ -1,0 +1,8 @@
+# Canvas skill presets
+
+A Studio workspace can store up to 100 named node configurations in the existing versioned `Change.items.presets` array. Anonymous sessions use employee-scoped browser storage. A preset has a stable UUID, a name, a tool key, and optional, bounded settings. The library reads a snapshot and writes through the existing conflict checks. A successful write is required before reporting success.
+
+- Canvas presets use `skill` with a Studio skill key. Only allowlisted parameters travel with the node, such as a template, a filter, the mode of a branch, a messaging channel, a validated recipe or report rules. Source rows, attachments, table contents, credentials, graph identifiers, wires and run state stay out of the library.
+- Tracker presets carry a `tracker` key. Only the filter parameters and reminder settings can travel with their matching step. Extract and summary share the Canvas skills for information extraction and conversation summarization. Approval presets always create an unconnected gate with no decision.
+- Optional `profile` on a skill, a draft node or a Tracker AI step contains a prompt of up to 2,000 characters and a model preference from a closed list. It describes design intent. The browser preview still uses synthetic adapters. Model authorization and actual inference routes remain server decisions. No API key, provider URL or executable code is accepted as a setting.
+- Reusing a skill creates a new instance with fresh ports. For a unique node already on a Tracker, apply its parameters to the matching node without changing its wiring. Removing a preset leaves existing workflows intact. A fixed recording or an in-progress review cannot be edited.

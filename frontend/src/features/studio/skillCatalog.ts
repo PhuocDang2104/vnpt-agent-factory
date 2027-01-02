@@ -1,14 +1,14 @@
 import { clean } from './composer'
 import { catalog, modelSkill, type Choice, type Skill } from './pipeline'
 import { describeRecipe, validRecipe, sources, processing, intelligence, type Recipe } from './recipes'
-import { details, isAi, aiKeys, aiNamesVi, type AiSkill } from './aiSkills'
+import { details, isAi, aiNamesVi, type AiSkill } from './aiSkills'
 import { skillGuide } from './skillGuides'
 
 const sections = [
-  ['Sources', sources],
-  ['Processing', processing],
-  ['Intelligence', intelligence],
-  ['AI tools', aiKeys],
+  ['Sources', [...sources, 'vnSocial', 'smartbotIn']],
+  ['Processing', [...processing, 'smartbotReply', 'smartbotNotify']],
+  ['Intelligence', [...intelligence, 'stt', 'tts', 'ocr', 'informationExtraction', 'conversationSummary',
+    'documentSummary', 'sentiment', 'smartbotRag']],
 ] as const
 
 type BuiltIn = typeof sections[number][1][number]
@@ -98,7 +98,7 @@ const tipsVi: Record<BuiltIn, string> = {
 }
 
 const groupsVi: Record<string, string> = {
-  All: 'Tất cả', Sources: 'Nguồn dữ liệu', Processing: 'Xử lý', Intelligence: 'Trí tuệ nhân tạo',
+  All: 'Tất cả', Saved: 'Đã lưu', Sources: 'Nguồn dữ liệu', Processing: 'Xử lý', Intelligence: 'Trí tuệ nhân tạo',
 }
 export const groupLabel = (name: string, vi: boolean) => vi ? groupsVi[name] ?? name : name
 export const skillName = (key: Skill, vi: boolean) => vi ? namesVi[key] : catalog[key][0]
@@ -125,7 +125,7 @@ export function description(item: Tool, vi = false) {
 }
 export function skillSummary(item: Tool, vi = false) {
   const text = description(item, vi)
-  return isAi(item) ? 'AI tools · ' + skillFamily(item, vi) + ' · ' + text : text
+  return isAi(item) ? skillFamily(item, vi) + ' · ' + text : text
 }
 export const sameChoice = (a: Choice, b: Choice) => typeof a === 'string' || typeof b === 'string'
   ? a === b

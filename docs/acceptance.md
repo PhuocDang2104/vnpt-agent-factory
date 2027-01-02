@@ -1,5 +1,11 @@
 # Nghiệm thu ATOMS
 
+## Skills & tools và cấu hình từng node · 02/01/2027
+
+- Thư viện phân 32 công cụ vào Sources, Processing và Intelligence. Mục Skill set mở các quy trình gợi ý. Kiểm tra tìm kiếm tiếng Việt và tiếng Anh, sao chép OCR, tạo bộ kỹ năng và đưa bộ đó vào Query.
+- Chuột phải hoặc Shift+F10 mở chi tiết bước. Hai cột Input và Output lấy kết nối từ sơ đồ hiện tại. Khi lưu một skill, chỉ các tham số trong [hợp đồng thư viện](../contracts/skill-presets.md) được chuyển sang bản sao. Mô hình ưu tiên và prompt là cấu hình thiết kế. Bản xem thử dùng dữ liệu mẫu và máy chủ vẫn kiểm soát định tuyến thực thi.
+- Trên phuoc-web-vm, 563 kiểm thử Vitest và 104 kiểm thử hợp đồng Python đạt. TypeScript, ESLint trên các thành phần chỉnh sửa và Ruff trên mã Python mới đều đạt. Playwright kiểm tra bàn phím, chuột phải, kéo thả, lưu trùng tên, tải lại sau khi xóa bản thư viện, màn hình 390 px và chế độ giảm chuyển động. Bản nháp Telegram được đọc từ tài liệu mở trên Canvas, không gửi ra ngoài.
+
 ## Lời giới thiệu trên trang chủ · 02/01/2027
 
 - Màn hình tải và trang chủ dùng chung tiêu đề “AI agents that learn how you work.”, ngắt dòng sau “learn”. Đoạn mô tả giới thiệu hai cách tạo agent bằng cách mô tả công việc hoặc làm mẫu cho ATOMS.

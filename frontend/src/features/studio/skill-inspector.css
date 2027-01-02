@@ -1,0 +1,77 @@
+.studio .supplier-inspector:has(.skill-inspector) {
+  width: 370px;
+  padding: 18px;
+  align-items: stretch;
+  grid-template-columns: minmax(0,1fr);
+}
+.skill-inspector { min-width: 0; font-size: 13px; color: var(--ink); overflow-wrap: anywhere; line-height: 1.5 }
+.skill-inspector .skill-title, .skill-inspector strong, .skill-inline-actions, .skill-pin [role="status"] {
+  display: flex; gap: 8px; align-items: center;
+}
+.skill-inspector .skill-title { gap: 12px }
+.skill-inspector .skill-title .icon { margin-left: auto; height: 32px; width: 32px; flex: none }
+.skill-inspector .skill-title h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.035em; margin: 0; font-weight: 620 }
+.skill-inspector .skill-title .tool-glyph { color: var(--primary); width: 40px; height: 40px; background: color-mix(in srgb,var(--primary) 8%,var(--surface)) }
+.skill-inspector .skill-title .tool-glyph > svg { width: 23px; height: 23px }
+.skill-inspector > p { margin: 10px 0 15px; color: var(--sub) }
+.skill-ports { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-bottom: 17px }
+.skill-ports section {
+  --tone: var(--primary);
+  border-radius: 13px; padding: 10px; border: 1px solid color-mix(in srgb, var(--tone) 15%,var(--edge));
+  background: color-mix(in srgb,var(--tone) 4%,var(--surface));
+}
+.skill-ports section[data-port="out"] { --tone: #09947a }
+.skill-ports strong { font-size: 12px; color: color-mix(in srgb,var(--tone) 80%,var(--ink)); gap: 5px; margin-bottom: 5px }
+.skill-ports strong small { margin-left: auto; font-size: 11px; color: inherit; font-weight: 600 }
+.skill-inspector strong svg, .skill-inspector button svg, .skill-inspector small svg { flex: none; width: 16px; height: 16px }
+.skill-ports section > span, .studio .skill-ports section button {
+  display: flex; align-items: center; gap: 4px; justify-content: space-between;
+  padding: 4px 0; text-align: start; white-space: normal; width: 100%; min-width: 0;
+  font-size: 12px; font-weight: 475; color: var(--ink); line-height: 1.35; border-radius: 5px;
+}
+.skill-ports section > span:only-of-type { color: var(--sub) }
+.skill-ports button svg { width: 12px; height: 12px; opacity: .5 }
+.studio .skill-ports section button:hover { color: var(--danger, #c32f52) }
+.skill-inspector .skill-inference { display: grid; gap: 14px }
+.skill-inspector .skill-inference label, .skill-inspector .skill-pin label {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; margin: 0; font-weight: 570; font-size: 13px;
+}
+.skill-inference strong svg { color: var(--sub) }
+.skill-vendor {
+  margin-left: auto; color: var(--primary); font-size: 11px; font-weight: 550; padding: 2px 7px;
+  background: color-mix(in srgb,var(--primary) 8%,var(--surface)); border-radius: 6px;
+}
+.studio .skill-inspector :is(input, textarea, select) {
+  border: 1px solid var(--edge); border-radius: 10px; color: var(--ink); margin: 0;
+  background: var(--surface); padding: 10px 12px; font: inherit; font-weight: 420; font-size: 13px;
+  min-width: 0; width: 100%; line-height: 1.5; resize: vertical;
+}
+.studio .skill-inspector :is(input, textarea, select):focus {
+  border-color: var(--primary); outline: 3px solid color-mix(in srgb,var(--primary) 12%,transparent);
+}
+.skill-select { position: relative }
+.studio .skill-select select { padding-right: 34px; appearance: none; cursor: pointer }
+.skill-select svg { position: absolute; pointer-events: none; right: 12px; top: calc(50% - 8px); width: 16px; height: 16px }
+.skill-inspector :is(.skill-inference,.skill-pin) small { color: var(--sub); font-size: 12px; font-weight: 420; line-height: 1.45 }
+.skill-inference > small { margin-top: -6px }
+.skill-inline-actions { justify-content: flex-end }
+.studio .skill-inline-actions button, .studio .skill-bookmark {
+  min-height: 37px; border-radius: 10px; font-size: 13px; font-weight: 560; padding: 7px 13px; gap: 6px;
+}
+.skill-pin { margin-top: 16px; border-top: 1px solid var(--edge); padding-top: 14px }
+.skill-pin form { display: grid; gap: 8px }
+.studio .skill-bookmark {
+  background: color-mix(in srgb, var(--primary) 9%,var(--surface));
+  color: var(--primary); width: 100%; min-height: 40px;
+}
+.studio .skill-bookmark:hover { background: color-mix(in srgb, var(--primary) 14%,var(--surface)) }
+.skill-inspector .skill-pin [role="status"] { color: var(--ink); margin: 8px 0 0 }
+.skill-pin [role="status"] svg { color: #089474 }
+.skill-inspector .skill-pin [role="alert"] { color: var(--danger, #bc3346); margin: 0 }
+.skill-settings:empty { display: none }
+.skill-inspector .skill-settings label { display: grid; gap: 6px }
+.skill-inspector .skill-settings .flow-remove { margin-top: 16px }
+@media (max-width: 600px) {
+  .studio .skill-inspector :is(input,textarea,select) { font-size: 16px }
+  .studio .supplier-inspector:has(.skill-inspector) { padding: 14px; max-width: calc(100% - 20px); right: 10px }
+}

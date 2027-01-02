@@ -167,8 +167,8 @@ function respond(prompt: string, language: Language, turns: Turn[], intent?: Int
     return { language, text: String(Number(value.toPrecision(12))) }
   }
   if (intent === 'ai')
-    return say('Mở Kỹ năng và công cụ → AI tools. Thêm Messaging · Nhận tin, chọn Zalo rồi thêm Messaging · Trả lời để xem trước tin nhắn. Bản demo không gửi tin thật.',
-      'Open Skills/Tools → AI tools for speech, OCR, social feeds and chat. Add Messaging · Ingest, select Zalo and add Messaging · Reply to preview a response. File recognition is off in the public demo.')
+    return say('Mở Kỹ năng và công cụ. Thêm Messaging · Nhận tin, chọn Zalo rồi thêm Messaging · Trả lời để xem trước tin nhắn. Bản demo không gửi tin thật.',
+      'Open Skills & tools for speech, OCR, social feeds and chat. Add Messaging · Ingest, select Zalo and add Messaging · Reply to preview a response. File recognition is off in the public demo.')
   if (intent === 'office')
     return say('Mở Kho lưu trữ → Agentic Factory để xem nhà máy 3D. Trong mục Agent, chọn 3D để xem các bàn làm việc. Nhấn logo ATOMS để về tòa nhà.',
       'Open Archive → Agentic Factory for the 3D factory. In Agents, choose 3D to see the desks. Select the ATOMS logo to return to the building.')

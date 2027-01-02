@@ -192,36 +192,6 @@
 @media(max-width:700px) {
   .skill-explanation { min-height: 44px; padding: 8px 14px }
 }
-.studio .ai-glyph {
-  --tile: 24px;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  width: var(--tile);
-  height: var(--tile);
-  margin: calc(var(--tile) * .14) calc(var(--tile) * .18) 0 0;
-  border-radius: 24%;
-  background: #ecf2fc;
-  color: #0879c8;
-}
-.studio .ai-glyph > svg { width: 57%; height: 57%; stroke-width: 2.1 }
-.studio .ai-glyph > img {
-  position: absolute;
-  top: -30%;
-  right: -27%;
-  width: 64%;
-  height: 64%;
-  object-fit: contain;
-  pointer-events: none;
-}
-.studio .tool-glyph:has(> .ai-glyph) { padding: 0; background: none }
-.studio :is(.tool-glyph, .skill-lead, .sv-skill-bank) .ai-glyph { --tile: 39px }
-.studio .flow-library-item .ai-glyph { --tile: 32px }
-.studio .skill-block .ai-glyph { --tile: 44px }
-.studio.evening .ai-glyph { color: #69caff; background: #193350 }
-.evening .ai-glyph > img { filter: brightness(1.55) }
 .rag-preview {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

@@ -4,15 +4,17 @@ import {
   Globe, Blocks, Bot, Check, CodeXml, Copy, FileText, Filter, GitMerge, Layers, ListFilter, Plus, Image, FileSpreadsheet, Table2,
   Rss, ScanEye, Search, Sparkles, Trash2, Workflow, X,
   AudioLines, Volume2, MessagesSquare, ScanText, FileSearch, FileCheck2, TrendingUp,
-  ChartNoAxesCombined, Inbox, Reply, BellRing, BookOpenText, UserRoundCheck,
+  ChartNoAxesCombined, Inbox, Reply, BellRing, BookOpenText, UserRoundCheck, TextCursorInput, TextSelect, Files,
 } from 'lucide-react'
-import { catalog, type Skill, type Choice } from './pipeline'
+import { usePresets } from './usePresets'
+import { presetMime, type Preset } from './skillPresets'
+import { clean } from './composer'
+import { catalog, modelSkill, type Skill, type Choice } from './pipeline'
 import { craftRecipe, recipePrompt, runRecipe, type Recipe } from './recipes'
 import { glyphName, groupLabel, libraryName, pickName, sameChoice, skillGroups, skillLimit, skillSummary, aiNote, type Tool } from './skillCatalog'
 import { skillGuide } from './skillGuides'
 import type { Workshop } from './useWorkshop'
 import { useLanguage } from './language'
-import { isAi } from './aiSkills'
 import facebookLogo from './logos/facebook.png'
 import linkedinLogo from './logos/linkedin.png'
 import xLogo from './logos/x.svg'
@@ -24,9 +26,9 @@ const icons = {
   stt: AudioLines, tts: Volume2, conversationSummary: MessagesSquare, ocr: ScanText,
   informationExtraction: FileSearch, documentSummary: FileCheck2, vnSocial: TrendingUp,
   sentiment: ChartNoAxesCombined, smartbotIn: Inbox, smartbotRag: BookOpenText, smartbotReply: Reply, smartbotNotify: BellRing,
-  apify: Globe, rss: Rss, parse: FileText, vision: ScanEye, extract: CodeXml, unique: Copy, merge: GitMerge,
-  filter: Filter, input: FileText, analyze: Bot, output: FileText, limit: ListFilter,
-  imageInput: Image, documentInput: FileSearch, textInput: FileSpreadsheet, tableReport: Table2,
+  apify: Globe, rss: Rss, parse: TextSelect, vision: ScanEye, extract: CodeXml, unique: Copy, merge: GitMerge,
+  filter: Filter, input: TextCursorInput, analyze: Bot, output: FileText, limit: ListFilter,
+  imageInput: Image, documentInput: Files, textInput: FileSpreadsheet, tableReport: Table2,
   tableStep: Table2, operation: Layers, context: Workflow, model: Sparkles, recipe: Blocks, hitl: UserRoundCheck,
 }
 export function Glyph({ skill }: { skill: Skill }) {
@@ -34,13 +36,7 @@ export function Glyph({ skill }: { skill: Skill }) {
   if (typeof Icon === 'string') {
     return <img className="network-logo" data-network={skill} src={Icon} alt="" draggable={false} />
   }
-  if (isAi(skill)) {
-    return <span className="ai-glyph">
-      <Icon aria-hidden="true" />
-      <img src="/ai-tools.svg#symbol" alt="AI tools" draggable={false} />
-    </span>
-  }
-  return <Icon style={{ color: catalog[skill][2] }} />
+  return <Icon aria-hidden="true" strokeWidth={1.8} style={{ color: catalog[skill][2] }} />
 }
 
 export function available(work: Workshop, rulesOnly: boolean) {
@@ -92,11 +88,12 @@ export function SkillForm({ work, previous, submit, saved, preview = false }: {
   )
 }
 
-export function SkillShelf({ work, rulesOnly = false, add, planning = false, importFile }: {
+export function SkillShelf({ work, rulesOnly = false, add, addPreset, planning = false, importFile }: {
   work: Workshop
   importFile?: () => void
   rulesOnly?: boolean
   add: (choice: Choice) => void
+  addPreset?: (preset:Preset) => void
   planning?: boolean
 }) {
   const { vi, t } = useLanguage()
@@ -104,6 +101,9 @@ export function SkillShelf({ work, rulesOnly = false, add, planning = false, imp
   const [tip, highlight] = useState<Tool>()
   const [creating, toggle] = useState(false)
   const [error, fail] = useState('')
+  const {items} = usePresets()
+  const saved = items.filter(item => item.skill && !(rulesOnly && modelSkill(item.skill)) &&
+    clean(item.name).includes(clean(search.trim())))
   const options = available(work, rulesOnly)
   const hintFor = (item: Tool) => planning ? skillGuide(item, vi).summary : skillSummary(item, vi)
   const selected = work.run.session.skills ?? []
@@ -115,9 +115,9 @@ export function SkillShelf({ work, rulesOnly = false, add, planning = false, imp
     if (!items.length) return null
     return (
       <section key={title}>
-        <h3>{title === 'AI tools' && <img width="18" height="18" src="/ai-tools.svg#symbol" alt="" />}{groupLabel(title, vi)}</h3>
-        {title === 'AI tools' && <p className="ai-note">{aiNote(vi)}</p>}
-        {title === 'AI tools' && importFile && (
+        <h3>{groupLabel(title, vi)}</h3>
+        {title === 'Intelligence' && <p className="ai-note">{aiNote(vi)}</p>}
+        {title === 'Intelligence' && importFile && (
           <button type="button" className="light-button" aria-haspopup="dialog" onClick={importFile}>
             <FileText />{t('Nhập âm thanh hoặc tài liệu', 'Import audio or document')}
           </button>
@@ -192,7 +192,20 @@ export function SkillShelf({ work, rulesOnly = false, add, planning = false, imp
           }} />
         )}
         {error && <p role="alert">{systemCopy(error, vi)}</p>}
-        {groups.some(Boolean) ? groups : <p>{t('Không tìm thấy kỹ năng phù hợp. Bạn có thể tạo kỹ năng mới.', 'No matches. Ask Factory to create a skill.')}</p>}
+        {addPreset && saved.length > 0 && <section>
+          <h3>{t('Kỹ năng đã lưu','Saved skills')}</h3>
+          <div className="skill-tiles">{saved.map(item =>
+            <div className="skill-choice" key={item.id}>
+              <button className="flow-library-item" aria-label={item.name} draggable
+                onDragStart={event => {
+                  event.dataTransfer.setData(presetMime, item.id)
+                  event.dataTransfer.effectAllowed = 'copy'
+                }} onClick={() => addPreset(item)}>
+                <Glyph skill={item.skill!}/><span>{item.name}</span>
+              </button>
+            </div>)}</div>
+        </section>}
+        {groups.some(Boolean) ? groups : addPreset && saved.length ? null : <p>{t('Không tìm thấy kỹ năng phù hợp. Bạn có thể tạo kỹ năng mới.', 'No matches. Ask Factory to create a skill.')}</p>}
       </div>
       <div className="skill-explanation" role="status">{tip ? hintFor(tip) : hint}</div>
     </div>
