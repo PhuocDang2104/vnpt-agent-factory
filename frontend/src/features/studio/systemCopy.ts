@@ -79,7 +79,7 @@ const notices = new Map([
   ['Could not read this tool’s entries.', 'Không đọc được bản ghi của công cụ này.'],
   ['No entries yet. Open tool to add sample data.', 'Chưa có bản ghi. Mở công cụ để thêm dữ liệu mẫu.'],
   ['Feed settings changed. Please run again.', 'Cài đặt nguồn tin đã thay đổi. Hãy chạy lại.'],
-  ['ACB edition unavailable.', 'Dữ liệu ACB không khả dụng.'],
+  ['SPD Bank edition unavailable.', 'Dữ liệu SPD Bank không khả dụng.'],
   ['Agent settings changed. Reopen Canvas.', 'Cài đặt agent đã thay đổi. Hãy mở lại Canvas.'],
   ['Run or settings not confirmed. Check sync status.', 'Chưa xác nhận được lần chạy hoặc cài đặt. Hãy kiểm tra đồng bộ.'],
   ['Wait for the first build to finish.', 'Chờ tạo xong phiên bản đầu tiên.'],
@@ -99,7 +99,7 @@ const notices = new Map([
   ['Browser voice services are disabled in private workspaces.', 'Không gian riêng tư đã tắt dịch vụ giọng nói của trình duyệt.'],
   ['Voice playback timed out. The reply is shown below.', 'Quá thời gian phát âm thanh. Bạn có thể đọc câu trả lời bên dưới.'],
   ['Audio playback unavailable. The reply is shown below.', 'Không phát được âm thanh. Bạn có thể đọc câu trả lời bên dưới.'],
-  ['Choose the corresponding ACB role at sign in to use this register.', 'Đăng nhập bằng vai trò ACB phù hợp để xem dữ liệu này.'],
+  ['Choose the corresponding SPD Bank role at sign in to use this register.', 'Đăng nhập bằng vai trò SPD Bank phù hợp để xem dữ liệu này.'],
   ['This is the first version of this workflow.', 'Đây là phiên bản đầu tiên của workflow này.'],
   ['Voice input stopped. Try again or type a message.', 'Đã dừng nhập bằng giọng nói. Thử lại hoặc nhập tin nhắn.'],
 ])

@@ -25,7 +25,7 @@ const personas = [
   { role: 'compliance', tasks: templates.compliance, names: ['Theo dõi hạn khắc phục', 'Kiểm tra bằng chứng khắc phục', 'Rà soát quyền truy cập'] },
 ] as const
 
-describe('ACB workspace localization', () => {
+describe('SPD Bank workspace localization', () => {
   it('switches the saved register description without renaming the fields', () => {
     const fields = fieldsFor('Mã hồ sơ, Hạn xử lý')
     const original = structuredClone(fields)
@@ -72,8 +72,8 @@ describe('ACB workspace localization', () => {
   }
 
   it('keeps specialist terms and report codes in both languages', () => {
-    expect(staff.procurement.vi).toBe('Mua sắm IT')
-    expect(staff.procurement.en).toBe('Infrastructure procurement')
+    expect(staff.procurement.vi).toBe('Chuyên viên vay mua nhà')
+    expect(staff.procurement.en).toBe('Mortgage Specialist')
     expect(staff.compliance.vi).toBe('Giám sát tuân thủ')
     const s = deskPresets([]).map(seed)
     const text = s.map(item => sessionRequest(item, true, item.versions[0])).join(' ')

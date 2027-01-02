@@ -14,6 +14,7 @@ import { messageFor } from './recorder/learn/contracts'
 import {useRecordingQuery} from './recorder/learn/useRecordingQuery'
 import { account, equal } from './shared'
 import { supplierId, defaults, type Config } from './supplier/types'
+import { mortgageId, mortgageName } from './mortgage/workflow'
 import { supplierQuery } from './supplier/query'
 import { directParameters } from './supplier/queryEdits'
 import { describeChanges, toProposal, trackerMessage } from './supplier/verifiedEdits'
@@ -117,6 +118,13 @@ function provision(sessions: Session[], tasks: readonly Extra[]) {
     for (let step = 1; step <= count; step++) s = advance(s, started + step)
     sessions.push(s)
   }
+  if (account && !tasks.length && !account.read('deleted:'+mortgageId) && !sessions.some(s=>s.id===mortgageId)) {
+    const request = 'Check mortgage documents by application ID and prepare follow-ups for review'
+    const spec = { ...template('Application,Applicant,Income,Status,Owner,Days'), title:mortgageName }
+    const started = 1797984070
+    sessions.unshift({id:mortgageId,kind:'agent',deskSince:4,messages:[],
+      versions:[{spec,request,started,checkpoints:Array.from({length:count},(_,i)=>started+i+1)}]})
+  }
   if (account && !account.read('deleted:'+supplierId) && !tasks.length && !sessions.some(s => s.id === supplierId)) {
     const request = 'Track supplier status and prepare reminders for human review'
     const spec = { ...template('Supplier,Contract,Risk,Owner,Status'), title:supplierTitle.en }
@@ -151,7 +159,7 @@ export function useWorkshop(data: Studio, now: number, initial: NonNullable<Retu
   canvas?:RefObject<WorkflowDraft|undefined>) {
   const { vi } = useLanguage()
   const tasks = data.bank ? duties(data.bank) : []
-  const firstDesk = tasks.length ? 'acb-' + tasks[0] : supplierId
+  const firstDesk = tasks.length ? 'acb-' + tasks[0] : mortgageId
   const assembly = useRef('')
   const [hideDemo,hide]=useState(initial.hideDemo)
   const firstAvailable=(sessions:Session[])=>{
@@ -754,7 +762,7 @@ export function useWorkshop(data: Studio, now: number, initial: NonNullable<Retu
     if (report && spec) {
       const [code, name, source] = reports[report]
       spec.title = name
-      text += ' ACB · ' + code + ' · ' + source + '.'
+      text += ' SPD Bank · ' + code + ' · ' + source + '.'
     }
     if (!guide && !spec && run.revision && !skillRequest(prompt)) {
       if (/progress|working|who is|tien do|ai dang|trang thai/.test(key)) {

@@ -1,6 +1,8 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { account } from './shared'
+import type { Mortgage } from './mortgage/workflow'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
-  BookOpen, Building2, Database, ChevronDown, CircleAlert, ClipboardCheck, CreditCard, Download,
+  House, BookOpen, Building2, Database, ChevronDown, CircleAlert, ClipboardCheck, CreditCard, Download,
   FileCheck2, FileSearch, KeyRound, Layers, ListChecks, Logs, MessagesSquare, Rss, Search, SearchX,
   Server, ShoppingCart, Wallet, X,
 } from 'lucide-react'
@@ -11,11 +13,11 @@ import { useLanguage } from './language'
 import { clean } from './composer'
 import { vnd, type Bank } from './bank'
 import { recordGroups, type RecordGroup, type RecordRow, type Policy } from './bankRecords'
-import acbLogo from './logos/acb.svg'
+import bankLogo from './logos/spd.svg'
 import './bank.css'
 
 const icons = {
-  policies:BookOpen, requests:ShoppingCart, vendors:Building2, services:Server, incidents:CircleAlert,
+  mortgages:House, policies:BookOpen, requests:ShoppingCart, vendors:Building2, services:Server, incidents:CircleAlert,
   batches:Layers, feeds:Rss, terminals:CreditCard, balances:Wallet, journals:Logs, disputes:MessagesSquare,
   findings:FileSearch, actions:ListChecks, proofs:FileCheck2, grants:KeyRound,
 }
@@ -115,7 +117,7 @@ function matches(row: RecordRow, term: string) {
 }
 
 function BankWordmark() {
-  return <img className="acb-word" src={acbLogo} alt="ACB" width={135} height={56}/>
+  return <img className="acb-word" src={bankLogo} alt="SPD Bank" width={150} height={48}/>
 }
 
 export function BankGraph({ bank, onClose }: { bank: Bank, onClose: () => void }) {
@@ -123,7 +125,18 @@ export function BankGraph({ bank, onClose }: { bank: Bank, onClose: () => void }
   const modal = useRef<HTMLDialogElement>(null)
   const title = useId()
   const input = useRef<HTMLInputElement>(null)
-  const tables = useMemo(() => recordGroups(bank, vi), [bank, vi])
+  const [register,update]=useState<Mortgage>()
+  useEffect(()=>{
+    const store=account
+    if(!store||bank.profile[0].code!==staff.procurement.id)return
+    let active=true
+    const read=()=>store.read<Mortgage>('mortgage')
+    if(read())update(read())
+    else store.mortgage().then(result=>{if(active)update(read()??result)}).catch(()=>{})
+    const stop=store.subscribe(()=>{if(read())update(read())})
+    return ()=>{active=false;stop()}
+  },[bank])
+  const tables = useMemo(() => recordGroups(bank, vi, register?.cases), [bank, vi, register])
   const groups = (Object.keys(tables) as RecordGroup[]).filter(key => tables[key].rows.length)
   const [selected, select] = useState<RecordGroup>('policies')
   const [query, type] = useState('')

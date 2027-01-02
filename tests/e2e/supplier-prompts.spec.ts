@@ -87,7 +87,7 @@ test('Supplier Status Tracker · 50 offline fallback questions and edits in one 
   await page.setExtraHTTPHeaders({'X-Atoms-Sandbox':randomUUID()})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/login?lang=en')
-  await expect(page.locator('#username')).toHaveValue('an.tm@acb.example')
+  await expect(page.locator('#username')).toHaveValue('evelyn.chan@spd.example')
   await page.locator('#sign-in button[type=submit]').press('Enter')
   await page.waitForURL(/view=agents/, {waitUntil:'commit'})
   await page.goto('/?view=agents&mode=2d&lang=en')

@@ -83,7 +83,7 @@ test('Sign-in loads the tower, pulls back and flies once to Agents without expos
   await expect(page.locator('#sign-title')).toHaveText('Welcome back.')
   await expect(page.locator('[data-lang]')).toHaveCount(0)
   await expect(page.locator('#staff-role, #role-field')).toHaveCount(0)
-  await expect(page.locator('#username')).toHaveValue('an.tm@acb.example')
+  await expect(page.locator('#username')).toHaveValue('evelyn.chan@spd.example')
   await expect(page.getByRole('link', { name: 'Try as guest' })).toHaveCount(0)
   const loader = page.locator('dialog.factory-loader[open]')
   const canvas = page.locator('.world canvas')

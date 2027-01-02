@@ -85,7 +85,7 @@
 .studio .agent-views [role=menu] { left:auto; right:0; z-index:5 }
 .studio .work-tools .bank-library { margin:0; border-radius:10px; overflow:visible; flex:none }
 .studio .work-tools .bank-toggle { gap:8px; padding:5px 10px; font-size:12px; height:36px; flex-wrap:nowrap }
-.studio .work-tools .bank-toggle .acb-word { width:47px; height:24px }
+.studio .work-tools .bank-toggle .acb-word { width:85px; height:31px }
 .studio .work-tools .bank-toggle span:first-of-type,
 .studio .work-tools .bank-toggle small { display:none }
 .studio .page-archive .work-tools { display:flex; flex-wrap:wrap; gap:10px; padding-block:13px }

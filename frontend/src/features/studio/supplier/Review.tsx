@@ -106,7 +106,7 @@ export function Gmail({state,busy,locked,onCommand,onEdit}:Props) {
           onClick={()=>show(folder==='pending'?'all':'pending')}><SlidersHorizontal/></button>
       </label>
       <EditStep onEdit={onEdit}/>
-      <div className="gm-avatar" aria-label="Procurement">MA</div>
+      <div className="gm-avatar" aria-label="Procurement">EC</div>
     </div>
     <div className="gm-body">
       <aside className="gm-side">

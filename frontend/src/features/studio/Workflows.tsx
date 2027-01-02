@@ -166,6 +166,8 @@ function WorkflowEdge(props: EdgeProps<Edge<{route?:ReturnType<typeof bypass>; b
 const edgeTypes = { workflow: WorkflowEdge }
 type Tab = 'Skills' | 'Inspector'
 export type WorkflowDraft = { id: string; graph: Graph; blocked?:boolean; undo:()=>boolean; redo:()=>boolean; apply:(next:Graph)=>void; editGraph: (prompt: string) => ChangeSet | string | undefined }
+import { MortgageEditor } from './mortgage/MortgageEditor'
+import { mortgageId } from './mortgage/workflow'
 import { SupplierEditor } from './supplier/SupplierEditor'
 import { supplierId } from './supplier/types'
 
@@ -190,6 +192,7 @@ export function Workflows(props: Props) {
   const { t } = useLanguage()
   const { scope, ops, work, queryVisit } = props
   const desk = ops.desks.find((d) => 'desk:' + d.id === scope)
+  if (desk?.id === mortgageId) return <MortgageEditor {...props} />
   if (desk?.id === supplierId) return <SupplierEditor {...props} />
   // Keep the original Radar draft when the demo moves to its own desk.
   const id = desk?.id === 'industry-radar' ? 'radar' : scope

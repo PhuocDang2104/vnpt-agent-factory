@@ -2,40 +2,30 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Disp
 import { Activity, ArrowRight, Check, ChevronDown, CirclePlay, Layers, LoaderCircle, MousePointer2, RotateCcw, ShieldCheck, Table2, X } from 'lucide-react'
 import { useLanguage } from '../language'
 import { Pip } from '../recorder/workspace/Pip'
-import { SupplierCanvas } from '../supplier/SupplierCanvas'
-import { defaults, type Config, type NodeId, type Tracker } from '../supplier/types'
-import { supplierBlocks } from '../supplier/flow'
-import { contracts, previewRows, tasks } from './exampleAgent'
+import { MortgageGraph } from '../mortgage/Graph'
+import { labelsFor, mortgageName as name, order as all, samples, statuses, type NodeId } from '../mortgage/workflow'
 import type { CanvasStep } from './StudioWalkthrough'
 import { DemoControl } from './DemoControl'
 import { useDemoClock } from './useDemoClock'
 import { RunPreview, RunProgress, useRunStages } from './RunPlayback'
 import './tour-canvas.css'
 
-const order:NodeId[] = ['ariba','risk','suppliers','mail','extract','summary','join','filter','sheet','gmail','send']
-const empty = () => {}
-const name = tasks.contracts.name
-const example = previewRows('contracts',contracts.map(row=>row.cleared),[]).map((row,i)=>({...row,days:contracts[i].days}))
-const initial:Tracker = {
-  revision:0, runId:'', phase:'idle', config:defaults, scheduled:false, rows:[], drafts:[], at:0, provider:'',
-}
+const order=all.slice(0,all.indexOf('review')+1)
 type Props = {
   step:CanvasStep; count:ReactNode; back:ReactNode; dismiss:ReactNode; forward:()=>void
   runs:SampleRun[]; record:Dispatch<SetStateAction<SampleRun[]>>
 }
-type Edit = 'waiting'|'oldest'
+type Edit = 'waiting'|'off'
 export type SampleRun = { at:number; edit?:Edit }
 
 function Sheet({edit}:{edit?:Edit}) {
   const {t} = useLanguage()
-  const rows = edit==='waiting' ? example.filter(row=>row.needsReview) :
-    [...example].sort((a,b)=>edit==='oldest' ? b.days-a.days : a.days-b.days)
   return <div className="sg-sheet">
-    <b><Table2/>{t('Bảng trạng thái','Status sheet')} · {rows.length}</b>
-    {rows.map(row=><div key={row.id}>
-      <b>{row.id}</b><span>{t(row.detail.replace('days','ngày'),row.detail)}</span>
-      <small data-waiting={row.needsReview}>{t(row.needsReview?'Chờ duyệt':'Sẵn sàng ký',row.status)}</small>
-      <span>{t(row.needsReview?'Rủi ro':'Mua sắm',row.owner)}</span>
+    <b><Table2/>{t('Bảng trạng thái','Status sheet')} · {samples.length}</b>
+    {samples.map(row=><div key={row.id}>
+      <b>{row.id}</b><span>{row.days}{t(' ngày',' days')}</span>
+      <small data-waiting={!!row.channel}>{t(statuses[row.status],row.status)}</small>
+      <span>{edit==='waiting' && row.channel?row.channel:row.name}</span>
     </div>)}
   </div>
 }
@@ -44,16 +34,16 @@ function PipEditor({applied,apply}:{applied?:Edit; apply:(value:Edit)=>void}) {
   const {t} = useLanguage()
   const [{query,turn},ask] = useState<{query:'why'|Edit;turn:number}>({query:'waiting',turn:0})
   const prompts = {
-    waiting:t('Chỉ hiện hồ sơ cần theo dõi.','Show only cases that need follow-up.'),
-    oldest:t('Ưu tiên hồ sơ chờ lâu nhất.','Sort by longest wait first.'),
+    waiting:t('Nhắc sau 7 ngày.','Add follow-ups after 7 days.'),
+    off:t('Chỉ cập nhật bảng.','Keep the sheet only.'),
     why:t('Vì sao cần duyệt bảng?','Why review the sheet?'),
   }
   const appliedHere = query===applied
-  const options={why:t('Giải thích','Explain'),oldest:t('Sắp xếp','Sort'),waiting:t('Lọc','Filter')}
+  const options={why:t('Giải thích','Explain'),off:t('Tắt','Disable'),waiting:t('Thêm','Add')}
   return <div className="sg-thread">
     <b><Pip motion="idle"/>Pip · {t('Chỉnh trên Canvas','Canvas assistant')}</b>
     <p>{t('Chọn câu hỏi hoặc yêu cầu thay đổi.','Try a question or a workflow change.')}</p>
-    <div className="sg-questions">{(['why','oldest','waiting'] as const).map(id=><button key={id} aria-pressed={query===id}
+    <div className="sg-questions">{(['why','off','waiting'] as const).map(id=><button key={id} aria-pressed={query===id}
       aria-label={prompts[id]} onClick={()=>ask({query:id,turn:turn+1})}><span>{prompts[id]}</span><small>{options[id]}</small><ArrowRight/></button>)}</div>
     <div className="sg-answer" key={turn}>
       <div className="sg-asked">{prompts[query]}</div>
@@ -61,8 +51,8 @@ function PipEditor({applied,apply}:{applied?:Edit; apply:(value:Edit)=>void}) {
       {query==='why'?t('Bạn kiểm tra kết quả trước khi agent soạn thư. Mỗi thư vẫn cần duyệt riêng.',
         'You check the matches before the agent drafts reminders. Each message still needs your approval.')
         : <>
-          <span>{query==='waiting' ? t('Thêm bước lọc hồ sơ chờ trước bảng trạng thái.','Add a Follow up step before the sheet to keep only pending cases.')
-            : t('Thêm bước sắp xếp theo thời gian chờ trước bảng trạng thái.','Add Oldest first before the status sheet to sort by days waiting.')}</span>
+          <span>{query==='waiting' ? t('Quá 7 ngày, soạn Gmail nếu thiếu giấy tờ hoặc Teams nếu chờ xác minh.','Follow up after 7 days. Use Gmail for missing items and Teams for pending checks.')
+            : t('Dừng sau khi duyệt bảng.','Stop after sheet review. No messages will be drafted.')}</span>
           <button disabled={appliedHere} onClick={()=>apply(query)}><Check/>{appliedHere?t('Đã áp dụng','Applied to sample'):t('Áp dụng','Apply change')}</button>
         </>}
       </PipResponse>
@@ -149,7 +139,7 @@ export default function TourCanvas({step,count,back,dismiss,forward,runs,record}
   const history=step==='history'
   const chat=step==='pip' && editing
   const latest=runs[0]
-  const stages=useRunStages(tool)
+  const stages=useRunStages()
   const running=testing && phase!==null
   const stage=running ? stages[phase] : undefined
   const playback=stage && phase!==null ? {active:stage.nodes,done:stages.slice(0,phase).flatMap(s=>s.nodes)} : undefined
@@ -157,11 +147,9 @@ export default function TourCanvas({step,count,back,dismiss,forward,runs,record}
   const sidebar=chat || history
   const spotlight = building || running || (result && collapsed) ? 'graph' : result ? 'result' : sidebar ? 'detail' : testing ? 'run' : 'assistant'
   const launch = building || (testing && !result)
-  const config:Config=tool ? {...defaults,tools:[tool]} : defaults
-  const state:Tracker=result?{...initial,phase:'review',config}:initial
-  const labels=supplierBlocks(config,t)
+  const labels=labelsFor(t,7)
   const part=order[visible]
-  const runTip = t('Nhấn Chạy để kiểm tra hai hợp đồng mẫu. Không gửi email.','Click Run to check two sample contracts. No email will be sent.')
+  const runTip = t('Nhấn Chạy để kiểm tra ba hồ sơ vay mẫu. Không gửi email.','Click Run to check three sample applications. No email will be sent.')
   const heading = building ? t('Đang tạo agent','Building your agent')
     : history ? t('Xem lại từng lần chạy','Review past runs')
     : chat ? t('Chỉnh quy trình cùng Pip','Edit the workflow with Pip')
@@ -169,7 +157,7 @@ export default function TourCanvas({step,count,back,dismiss,forward,runs,record}
     : running ? t('Đang chạy agent…','Running your agent…')
     : result ? t('Bảng đã sẵn sàng để kiểm tra','Your sheet is ready for review')
     : t('Chạy thử agent','Run your agent')
-  const tip = building ? part ? labels[part].title+' · '+labels[part].subtitle : t('Đã kết nối các bước.','All modules connected.')
+  const tip = building ? part ? labels[part].join(' · ') : t('Đã kết nối các bước.','All modules connected.')
     : history ? t('Mở bản ghi để xem kết quả. Trong Studio, vào Kho lưu trữ › Hoạt động.','Open a run to see its results. Find past runs in Archive › Activity.')
     : chat ? tool ? t('Bản mẫu đã thay đổi. Quay lại để chạy thử.','The sample graph changed. Go back to run it again.')
       : t('Thử thêm một bước rồi xem thay đổi trên sơ đồ.','Try adding a step and watch the graph change.')
@@ -229,10 +217,8 @@ export default function TourCanvas({step,count,back,dismiss,forward,runs,record}
     <div className="sg-workflow">
       <div className="sg-graph">
         <div className="sg-board" inert>
-          <SupplierCanvas fixed config={config} positions={{}} history={{}} state={state} locked busy={running} reading={false}
-            staging={building ? {pending:order.slice(visible)} : playback ? {pending:[],playback} : undefined} skills={false} primary={false}
-            onConfig={empty} onPositions={empty} onSheet={empty} onGmail={empty} onActivity={empty} onSettings={empty}
-            onCommand={empty} addSkill={empty} closeSkills={empty} onTask={empty}/>
+          <MortgageGraph followUp={tool==='waiting'} days={7} pending={building?order.slice(visible):[]}
+            active={playback?.active} done={playback?.done}/>
         </div>
         {building && part && <Placer node={part}/>}
         {stage && <RunPreview key={stage.nodes[0]} stage={stage}/>}

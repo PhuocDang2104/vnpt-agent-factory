@@ -1,9 +1,9 @@
-"""Synthetic ACB infrastructure exercise. Never import customer records or live feeds."""
+"""Synthetic SPD Bank infrastructure exercise. Never import customer records or live feeds."""
 from datetime import date, timedelta
 
 AS_OF = date(2026, 12, 22)
-PROFILE = dict(code="IT-042", name="Trần Minh An", role="Infrastructure analyst",
-               team="Hạ tầng & Vận hành", unit="IT-OPS", platform="Private VPC", asOf=AS_OF.isoformat())
+PROFILE = dict(code="HK-MT-021", name="Evelyn Chan", role="Mortgage Specialist",
+               team="Dịch vụ vay mua nhà", unit="HK-MTG", platform="Hong Kong · Central", asOf=AS_OF.isoformat())
 
 # Stable references are shared by the desk rules, employee handbook and knowledge graph.
 POLICIES = [
@@ -52,7 +52,7 @@ POLICIES = [
      "Khi lỗi tăng sau thay đổi, tạm dừng và chuyển trưởng ca xem xét khôi phục.",
      "Attach test evidence, maintenance window and recovery point to each change request. "
      "Pause and seek shift lead review if errors increase after a change."),
-    ("LO-10", "Kiểm tra lô giao dịch", "Batch validation", "Operations", "ACB ONE BIZ, payroll, chi lương, lệnh",
+    ("LO-10", "Kiểm tra lô giao dịch", "Batch validation", "Operations", "SPD Bank ONE BIZ, payroll, chi lương, lệnh",
      "Đối chiếu mã lô, số dòng, tổng VND và ngày giá trị với bảng kê. Tách lệnh trùng, sai ngày, sai tổng. "
      "Lưu biên bản ngoại lệ cho kiểm soát viên. Không gửi giao dịch.",
      "Reconcile batch ID, row count, VND total and value date to the register. Flag duplicates, date or "
@@ -133,7 +133,7 @@ def purchasing():
 
 # Dated editorial fixtures, including a syndicated title, noise and a stale item.
 BANK = [
-    ("Banking", "ACB ONE BIZ · rà soát phân quyền tạo và duyệt lệnh"),
+    ("Banking", "SPD Bank ONE BIZ · rà soát phân quyền tạo và duyệt lệnh"),
     ("Procurement", "Đối chiếu điều kiện SLA trước khi gia hạn lưu trữ"),
     ("Finance", "Bảng kê cuối kỳ · kiểm tra tổng tiền theo lô VND"),
     ("Banking", "Cảnh báo mạo danh nhân viên ngân hàng qua tin nhắn"),

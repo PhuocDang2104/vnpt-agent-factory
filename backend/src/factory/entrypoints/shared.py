@@ -27,12 +27,19 @@ from factory.application.services.report_review import stage_report
 from factory.application.ports.studio import Key, ReportTable, ReviewCells
 from factory.application.services.mirror import MirrorRequest, Wording
 from factory.domain.supplier import excerpt
+from factory.domain.mortgage import DESK as MORTGAGE
+from factory.application.services.mortgage import MortgageCommand
 
 ACCOUNTS = {
     "an.tm@acb.example": "procurement",
     "linh.nn@acb.example": "atm",
     "vy.lt@acb.example": "compliance",
 }
+
+
+# New public aliases retain the original workspace, receipts and access boundaries.
+ALIASES = {"evelyn.chan@spd.example": PROCUREMENT,
+           "linh.nn@spd.example": "linh.nn@acb.example", "vy.lt@spd.example": "vy.lt@acb.example"}
 
 
 def store(request: Request, response: Response) -> StudioStore:
@@ -71,6 +78,7 @@ def cookie(username: str):
 
 
 def identity(request: Request, x_atoms_account: str = Header("")):
+    x_atoms_account = ALIASES.get(x_atoms_account, x_atoms_account)
     token = request.cookies.get(cookie(x_atoms_account))
     if not token:
         raise HTTPException(401)
@@ -100,11 +108,12 @@ def model_profiles(db: StudioStore = Depends(store)):
 def login(body: Login, response: Response, db: StudioStore = Depends(store),
           x_atoms_sandbox: UUID | None = Header(None)):
     name = body.username.lower().strip()
+    name = ALIASES.get(name, name)
     if name not in ACCOUNTS or body.password != "atoms-demo":
         raise HTTPException(401)
     token = db.issue(name, x_atoms_sandbox)
     response.set_cookie(cookie(name), token, max_age=int(SESSION.total_seconds()), **COOKIE)
-    return {"username": name}
+    return {"username": body.username.lower().strip()}
 
 
 def google(request: Request) -> SignInProvider:
@@ -222,7 +231,7 @@ def _decision(answer):
 @router.post("/assist")
 def assist(body: Question, request: Request, db: StudioStore = Depends(store), auth=Depends(identity)):
     snapshot = db.read(*auth, -1)
-    if not snapshot or (body.desk == SUPPLIER and auth[0] != PROCUREMENT):
+    if not snapshot or (body.desk in (SUPPLIER, MORTGAGE) and auth[0] != PROCUREMENT):
         raise HTTPException(403)
     items = snapshot["items"]
     advisor = getattr(request.app.state, "advisor", None)
@@ -279,7 +288,8 @@ def read(since: int = -1, db: StudioStore = Depends(store), auth=Depends(identit
 
 @router.put("/workspace")
 def modify(change: Change, db: StudioStore = Depends(store), auth=Depends(identity)):
-    if auth[0] != PROCUREMENT and (change.proposalRef or change.deleteDesk == SUPPLIER or supplier_items.keys() & change.items.keys()
+    if auth[0] != PROCUREMENT and (change.proposalRef or change.deleteDesk in (SUPPLIER, MORTGAGE)
+                                  or "session:" + MORTGAGE in change.items or supplier_items.keys() & change.items.keys()
                                   or "session:" + SUPPLIER in change.items):
         raise HTTPException(403)
     if change.proposalRef and not getattr(db, "edits", None):
@@ -318,6 +328,16 @@ def read_tenders(request: Request, db: StudioStore = Depends(store), auth=Depend
     board: NoticeBoard | None = getattr(request.app.state, "notice_board", None)
     result = board.read() if board else None
     return result or {"provider": "sample", "cached": False, "rows": []}
+
+
+@router.get("/mortgage")
+def mortgage(db: StudioStore = Depends(store), auth=Depends(procurement)):
+    return db.mortgage(*auth)
+
+
+@router.post("/mortgage")
+def mortgage_action(command: MortgageCommand, db: StudioStore = Depends(store), auth=Depends(procurement)):
+    return db.mortgage(*auth, command)
 
 
 @router.get("/tracker")

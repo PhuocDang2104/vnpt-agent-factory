@@ -101,7 +101,7 @@ export function FactorySettings({ evening, night, motion, animate, quality, setQ
               <div className="settings-row">
                 <CircleUserRound aria-hidden />
                 <div>
-                  {privateWorkspace ? t('Không gian riêng', 'Private workspace') : loggedIn ? google ?? member.name + ' · ACB' : t('Khách', 'Guest')}
+                  {privateWorkspace ? t('Không gian riêng', 'Private workspace') : loggedIn ? google ?? member.name + ' · SPD Bank' : t('Khách', 'Guest')}
                   <small>{privateWorkspace ? t('Dữ liệu mô phỏng', 'Synthetic data') : google
                     ? t('Google · Dùng chung workspace demo của ', 'Google · Shared demo workspace of ') + member.name : loggedIn
                     ? t(member.vi, member.en) + ' · Private VPC' : t('Bản demo công khai', 'Public demo')}</small>

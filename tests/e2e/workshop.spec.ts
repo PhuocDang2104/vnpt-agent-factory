@@ -308,7 +308,7 @@ test('Tour and demo login work without WebGL or speech services on a phone', asy
   await page.locator('header').getByRole('link', { name: 'Open Factory' }).press('Enter')
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.locator('#staff-role')).toHaveCount(0)
-  await expect(page.locator('#username')).toHaveValue('an.tm@acb.example')
+  await expect(page.locator('#username')).toHaveValue('evelyn.chan@spd.example')
   await expect(page.getByRole('link', { name: 'ATOMS home' })).toHaveAttribute('href', '/')
   await expect(page.getByRole('link', { name: 'Try as guest' })).toHaveCount(0)
   await expect(page.locator('#sign-in button[type="submit"] + .separator')).toHaveText('or')

@@ -7,12 +7,14 @@ from typing import TYPE_CHECKING, Annotated, Literal, Protocol
 from uuid import UUID
 
 from factory.domain.intent import Intent
+from factory.domain.mortgage import DESK as MORTGAGE
 from factory.domain.manual_register import Register
 from factory.domain.report_rules import ReportRules
 from factory.domain.projects import BRIEF_LIMIT, TableApproval
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 if TYPE_CHECKING:
+    from factory.application.services.mortgage import MortgageCommand
     from factory.application.services.edit_batch import VerifiedEdits
 
 
@@ -579,7 +581,7 @@ class Change(BaseModel):
             return self
         if not self.items and not self.runs:
             raise ValueError("Empty write")
-        if any(r.desk == SUPPLIER or r.receipt.next == SUPPLIER for r in self.runs):
+        if any(r.desk in (SUPPLIER, MORTGAGE) or r.receipt.next in (SUPPLIER, MORTGAGE) for r in self.runs):
             raise ValueError("Use the tracker endpoint")
         for key, body in self.items.items():
             if key in supplier_items:
@@ -589,7 +591,8 @@ class Change(BaseModel):
                         "reviewSheet", "removed", "tools", "wires"}:
                     raise ValueError("Incomplete supplier configuration")
                 continue
-            if key in {"flow:" + SUPPLIER, "desk:" + SUPPLIER} or key.startswith("rows:" + SUPPLIER + ":"):
+            if any(key in {"flow:" + d, "desk:" + d} or key.startswith("rows:" + d + ":")
+                   for d in (SUPPLIER, MORTGAGE)):
                 raise ValueError("Protected workflow")
             if re.fullmatch(r"rows:[a-z0-9][a-z0-9_-]{0,99}:[1-9][0-9]{0,5}", key):
                 Rows.validate_python(body, strict=True)
@@ -600,7 +603,7 @@ class Change(BaseModel):
             if not re.fullmatch(r"[a-z]+(:[a-z0-9][a-z0-9_-]{0,99})?", key):
                 raise ValueError("Bad key")
             obj = kinds[kind].validate_python(body, strict=True)
-            if kind == "desk" and obj.settings.next == SUPPLIER:
+            if kind == "desk" and obj.settings.next in (SUPPLIER, MORTGAGE):
                 raise ValueError("Cannot bypass supplier review")
             if kind == "session" and (desk != obj.id or desk == "industry-radar"):
                 raise ValueError("Mismatched agent")
@@ -647,5 +650,6 @@ class StudioStore(Protocol):
     def authenticate(self, username: str, token: str) -> None: ...
     def read(self, username: str, token: str, since: int) -> dict | None: ...
     def commit(self, username: str, token: str, change: Change) -> int: ...
+    def mortgage(self, username: str, token: str, command: "MortgageCommand | None" = None) -> dict: ...
     def tracker(self, username: str, token: str, command: TrackerCommand | None = None) -> dict: ...
     def tick(self) -> None: ...

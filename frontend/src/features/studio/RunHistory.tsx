@@ -7,6 +7,7 @@ import { RunReport } from './EnterpriseDesks'
 import { Result } from './DeskPanel'
 import { historySummary, sessionTitle } from './presets'
 import { stateLabel } from './factoryCopy'
+import { mortgageId } from './mortgage/workflow'
 import { supplierId } from './supplier/types'
 import './run-history.css'
 
@@ -25,11 +26,12 @@ function RunCard({ entry, day, time }: { entry: HistoryEntry; day: string; time:
   const { vi, t } = useLanguage()
   const { date, label, edition, trigger, version, status, detail } = entry
   const ok = !status || ['OK', 'COMPLETED'].includes(status)
-  const failed = status === 'FAILED' || status === 'REJECTED'
+  const failed = status === 'FAILED' || status === 'REJECTED' || status === 'STOPPED'
   const Icon = ok ? Check : failed ? X : CircleAlert
   const TriggerIcon = trigger === 'Scheduled' ? CalendarClock : trigger === 'Canvas' ? Workflow : MousePointer2
   const outcome = ok ? t('Hoàn thành', 'Completed')
     : status === 'REVIEW' ? t('Cần kiểm tra', 'Review')
+    : status === 'STOPPED' ? t('Dừng kiểm tra', 'Review stopped')
     : status === 'REJECTED' ? t('Đã từ chối', 'Declined')
     : status === 'FAILED' ? t('Thất bại', 'Failed') : status
   return (
@@ -80,9 +82,11 @@ export function RunHistory({ work, ops, openDesk }: Pick<Actions, 'work' | 'ops'
     }))
     : desk && record ? record.history.map((entry, index) => ({
       id: [desk.id, entry.at, entry.traceRun ?? record.history.length - index].join(':'),
-      date: new Date(entry.at), status: entry.status,
+      date: new Date(entry.at), status: desk.id===mortgageId && entry.status==='REJECTED'?'STOPPED':entry.status,
       trigger: entry.trigger, version: entry.version, ...historySummary(entry.summary, vi),
-      detail: desk.id === supplierId
+      detail: desk.id === mortgageId
+        ? <div className="mh-history">{entry.lines.map((line,i)=><p key={i}>{line}</p>)}</div>
+        : desk.id === supplierId
         ? <p>{entry.lines.join(' · ') || t('Mở các bước trên Canvas để xem chi tiết.', 'Open the nodes on the canvas to inspect the current run.')}</p>
         : <Result inHistory ops={ops} desk={desk} record={record} index={index} choose={openDesk} />,
     })) : []

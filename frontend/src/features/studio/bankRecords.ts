@@ -1,3 +1,4 @@
+import type { Application } from './mortgage/workflow'
 import { purchaseChecks, vnd, type Bank } from './bank'
 import { recordLabel, requestLabel } from './recordCopy'
 
@@ -39,13 +40,25 @@ export type RecordRow = {
   orders?: Bank['orders']
 }
 
-export function recordGroups(bank: Bank, vi: boolean) {
+export function recordGroups(bank: Bank, vi: boolean, applications: Application[] = []) {
   const t = (vn: string, en: string) => vi ? vn : en
   const label = (value: string) => recordLabel(value, vi)
   const date = bank.profile[0].asOf
   const minutes = (n: number) => n + t(' phút', ' min')
   const group = (name: string, hint: string, rows: RecordRow[]) => ({ name, hint, rows })
   return {
+    mortgages: group(t('Đơn vay','Mortgages'),t('SPD Bank Hong Kong · Hồ sơ vay mua nhà mẫu','SPD Bank Hong Kong · Synthetic applications'),
+      applications.map(c=>({
+        code:c.id, title:c.name, summary:c.district+' · HKD '+c.amount.toLocaleString('en-HK'),
+        terms:c.branch+' '+c.income, fields:[
+          [t('Chi nhánh','Branch'),c.branch],[t('Ngày nộp','Submitted'),c.opened],
+          [t('Thu nhập','Income'),({spd:'SPD payroll',external:'Other bank',variable:'Variable income'})[c.income]],
+          [t('Sao kê','Statements'),c.statements.join(' · ')||'—'],
+          [t('Phiếu lương','Payslips'),c.slips.length],[t('Thuế','Tax notice'),c.tax?t('Đã nhận','Received'):'—'],
+          [t('Bảng lương','Payroll'),c.payroll||'—'],[t('Cần kiểm tra','Review'),c.hold||c.pending.join(', ')||'—'],
+          [t('Phụ trách','Specialist'),'Evelyn Chan'],[t('Phiên bản','Version'),c.sourceVersion],
+        ],
+      }))),
     policies: group(t('Quy định', 'Policies'),
       t('Xem vì sao agent đánh dấu hồ sơ cần kiểm tra.', 'Look up the rules behind an agent’s findings.'),
       bank.policies.map(p => ({

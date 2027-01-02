@@ -6,6 +6,8 @@ import { PracticeCard, PracticeTip } from './tour/PracticeCard'
 import { describeView } from './agentGuide'
 import { savedExamples, tasks } from './tour/exampleAgent'
 import { AgentSchedule, scheduleLabel } from './AgentSchedule'
+import { House, Clock3 } from 'lucide-react'
+import { mortgageId, mortgageName, labelsFor, nodesFor, plan, type Mortgage } from './mortgage/workflow'
 import { TrackerCardSchedule } from './supplier/Schedule'
 import { CircleHelp, Trash2 } from 'lucide-react'
 import { RunDocument } from './RunDocument'
@@ -35,6 +37,9 @@ import { supplierBlocks, supplierLayout } from './supplier/flow'
 import { account } from './shared'
 
 function presetIdentity(id:string,vi:boolean) {
+  if (id === mortgageId) return { from: House, to: Table2, hue: 219, description: vi
+    ? 'Đối chiếu hồ sơ vay mua nhà và duyệt lời nhắc qua Gmail hoặc Teams.'
+    : 'Check mortgage documents and review Gmail or Teams follow-ups.' }
   if (id === supplierId) return { from: Database, to: Table2, hue: 222, description: vi
     ? 'Đối chiếu hợp đồng, rủi ro và nhà cung cấp. Duyệt từng thư nhắc việc.'
     : 'Check supplier contracts and review reminders.' }
@@ -181,8 +186,10 @@ function AgentCard({ session, now, actions, table }: { table?: boolean; session:
   const [expanded, expand] = useState(false)
   const { id, versions } = session
   const [help,showHelp] = useState(false)
-  const tracker = id === supplierId
-  const current = tracker ? account?.read<Tracker>('tracker') : undefined
+  const mortgage = id === mortgageId
+  const tracker = id === supplierId || mortgage
+  const loan = mortgage ? account?.read<Mortgage>('mortgage') : undefined
+  const current = id === supplierId ? account?.read<Tracker>('tracker') : undefined
   const rev = versions.at(-1)!
   const title = sessionTitle(session, vi)
   const desk = ops.desks.find(d => d.id === id)
@@ -194,7 +201,7 @@ function AgentCard({ session, now, actions, table }: { table?: boolean; session:
   const guide = (guidePreview || (productTourEnabled && id===chatId)) && desk && !table && !tracker && desk.version>0
   const detail = guide && help && desk ? describeView({ desk, record }, vi) : undefined
   const pending = building(rev) && id !== starter.id
-  const status = running ? 'Running' : !desk ? 'Paused' : pending ? 'Building' : rev.error || record?.pendingReview || (current && ['checkpoint','review','drafts'].includes(current.phase)) ? 'Review' : 'Ready'
+  const status = running ? 'Running' : !desk ? 'Paused' : pending ? 'Building' : rev.error || (loan && ['review','drafts'].includes(loan.phase)) || record?.pendingReview || (current && ['checkpoint','review','drafts'].includes(current.phase)) ? 'Review' : 'Ready'
   const { from: Input, to: Output, hue, description } = identity(session, record, vi)
   const query = () => { canvas(id); show('Query') }
   const run = () => canvas(id,true)
@@ -262,7 +269,7 @@ function AgentCard({ session, now, actions, table }: { table?: boolean; session:
           <span><strong>{title}</strong><small title={description}>{description}</small></span>
         </button>
       </th>
-      <td>{schedule ? scheduleLabel(schedule) : '—'}</td>
+      <td>{mortgage ? loan?.scheduled ? '08:00 HKT' : t('Thủ công','Manual') : schedule ? scheduleLabel(schedule) : '—'}</td>
       <td>{badge}</td>
       <td>{time}</td>
       <td><div className="agent-row-actions">{more}{primary}</div></td>
@@ -287,7 +294,7 @@ function AgentCard({ session, now, actions, table }: { table?: boolean; session:
       <div className="agent-controls">
         {guide && <button className="fa-more" aria-expanded={help} onClick={()=>showHelp(!help)}>
           <CircleHelp size={15}/>How to use</button>}
-        {desk && record && (tracker
+        {desk && record && (mortgage ? <button onClick={()=>canvas(id)}><Clock3 size={14}/> {loan?.scheduled?'08:00 HKT':t('Thủ công','Manual')}</button> : tracker
           ? <TrackerCardSchedule />
           : <AgentSchedule desk={desk} record={record} ops={ops} disabled={pending} />)}
         {primary}
@@ -310,6 +317,7 @@ function directory(actions: Actions, filter: string) {
     ...actions.ops.desks.map(d => d.session),
     ...actions.work.sessions.filter(s => s.versions.length && s.deskSince === undefined),
   ]
+  entries.sort((a,b)=>Number(b.id===mortgageId)-Number(a.id===mortgageId))
   const query = clean(filter.trim())
   return { entries, visible: entries.filter(s => clean(titleOf(s) + ' ' + sessionTitle(s, true)).includes(query)) }
 }
@@ -318,11 +326,12 @@ export function LocalAgentGraph({ actions, filter }: { actions: Actions; filter:
   const { vi, t } = useLanguage()
   const { visible } = directory(actions, filter)
   const { desks, records } = actions.ops
+  const loan = account?.read<Mortgage>('mortgage')
   const supplierConfig = account?.read<Config>('supplierConfig') ?? defaults
   // Desk objects are recreated on each clock tick. Keep the diagram stable until its inputs change.
   const key = JSON.stringify(visible.map(s => {
     const desk = desks.find(d => d.id === s.id)
-    return [s.id, titleOf(s), s.versions.length, desk?.index, desk?.version, s.id === supplierId ? supplierConfig : records[s.id]?.edit]
+    return [s.id, titleOf(s), s.versions.length, desk?.index, desk?.version, s.id === mortgageId ? [loan?.followUp,loan?.days] : s.id === supplierId ? supplierConfig : records[s.id]?.edit]
   }))
   const page = useMemo(() => {
     const result: GraphPage = {nodes:[],edges:[],usage:[],impact:[],pending:0,more:false,source:'Browser',as_of:''}
@@ -335,6 +344,17 @@ export function LocalAgentGraph({ actions, filter }: { actions: Actions; filter:
       result.nodes.push({ id:deskId, kind:'Desk', label:(vi ? 'Vị trí 3D · ' : '3D position · ') + deskNumber(desk.index) })
       result.edges.push({ source:id, target:deskId, type:'ASSIGNED_TO' })
       const stepId = (step:string) => 'Skill:' + session.id + ':' + step
+      if (session.id === mortgageId) {
+        const labels=labelsFor(t,loan?.days??7)
+        for(const step of nodesFor(loan?.followUp??true)){
+          const [,,...inputs]=plan[step]
+          const [label,description]=labels[step]
+          result.nodes.push({id:stepId(step),kind:inputs.length?'Skill':'Source',label,description})
+          if(!inputs.length)result.edges.push({source:id,target:stepId(step),type:'REQUIRES'})
+          for(const from of inputs)result.edges.push({source:stepId(from),target:stepId(step),type:'FEEDS'})
+        }
+        continue
+      }
       if (session.id === supplierId) {
         const { spots, links } = supplierLayout(supplierConfig)
         const labels = supplierBlocks(supplierConfig, t)
@@ -398,7 +418,7 @@ export function Library({ filter = '', compact, table, tour, ...actions }: Actio
   const agents = visible.map(session =>
     <AgentCard key={session.id} session={session} now={now} actions={actions} table={table} />)
   const fillers = tour && !table ? [
-    {id:supplierId,name:'Supplier Status Tracker'},
+    {id:mortgageId,name:mortgageName},
     {id:'acb-tenders',name:'Supplier Pulse'},
     {id:'acb-calls',name:'Call Review'},
   ].filter(card=>!visible.some(s=>s.id===card.id)).slice(0,Math.max(0,3-agents.length-samples.length)) : []

@@ -239,7 +239,7 @@ export function checkGraph(graph: Graph) {
 export function policyWorkflow(plan:PolicyPlan):Graph {
   const vi=plan.lang==='vi'
   const nodes=[
-    block('operation',0,140,vi?'Chính sách ACB':'ACB policies'),
+    block('operation',0,140,vi?'Chính sách SPD Bank':'SPD Bank policies'),
     block('unique',215,140,vi?'Loại trùng':'Deduplicate'),
     {...block('documentSummary',430,140,vi?'Tổng hợp quy định':'Summarise policies',plan.depth),id:'policy-digest'},
     block('output',645,140,vi?'Tài liệu HTML':'HTML document'),

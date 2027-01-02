@@ -19,6 +19,7 @@ import { checkWorker, policyWorkflow, deskGraph, evaluate, insertChoice, radar, 
 import { clean } from './composer'
 import { account, equal, rowsKey } from './shared'
 import { allDays, nextDaySlot, sameDays, scheduleOffset, validDays } from './scheduleDays'
+import { mortgageId } from './mortgage/workflow'
 import { supplierId } from './supplier/types'
 import { bankAction, bankActions, collectEdition, exceptions, procurement, reportFor, reports, watch, type Bank } from './bank'
 import { block, wire } from './pipeline'
@@ -307,6 +308,7 @@ function pathFor(desks: Desk[], records: Registry, start: string) {
   const path: Desk[] = []
   let id = start
   while (id) {
+    if (id === mortgageId) throw Error('Open Mortgage Application Follow-up to review this workflow.')
     if (id === supplierId) throw Error('Open Supplier Status Tracker to preview and approve this workflow.')
     if (path.some((d) => d.id === id)) throw Error('This handoff would create a loop.')
     if (path.length === 8) throw Error('You can link up to eight agents.')
@@ -594,7 +596,7 @@ export function operationResult(desk: Desk, state: RecordState, input?: string[]
     return {lines,seen:state.seen,summary:(vi?'Sổ nhập tay':'Manual register')+' · v'+desk.version+' · '+lines.length}
   }
   if (action === 'sourcing' || action === 'banking' || action === 'signals') {
-    if (!desk.bank) throw Error('ACB edition unavailable.')
+    if (!desk.bank) throw Error('SPD Bank edition unavailable.')
     const result = action === 'sourcing' ? procurement(desk.bank, vi)
       : watch(desk.bank, action === 'signals', settings.source, settings.keywords, vi)
     return { ...result, seen: state.seen }

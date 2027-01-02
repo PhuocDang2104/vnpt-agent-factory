@@ -24,7 +24,7 @@ if (guidePreview && ['welcome','mirror-setup','recorder'].includes(params.get('v
   if(part==='mirror' || part==='mirror-setup' || part==='recorder'){
     url.search=params.get('from')==='pa' ? '?view=pa' : '?view=settings'
     params.set('extension',part==='recorder'?'recorder':'mirror')
-  } else if(part==='canvas') url.search='?view=canvas&example=supplier'
+  } else if(part==='canvas') url.search='?view=canvas&example=mortgage'
   else url.search=part==='result'?'?view=agents&mode=2d&example=result':'?view=agents&mode=2d&walk=1'
   history.replaceState(part==='canvas'?{studioWalkthrough:'canvas'}:null,'',url)
 }

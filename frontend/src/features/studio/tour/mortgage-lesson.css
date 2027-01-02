@@ -1,0 +1,14 @@
+.ml-board { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.ml-board section { background:var(--surface); border:1px solid var(--edge); overflow:hidden; border-radius:14px }
+.ml-board b { display:flex; align-items:center; gap:6px; background:#ecf2ff; color:#1853c0; padding:10px; font-size:13px }
+.ml-board svg { width:18px; height:18px }
+.ml-board section+section b { background:#e3f6ee; color:#007044 }
+.ml-board section>div { height:62px; padding:6px 10px; border-top:1px solid var(--edge); font-size:12px; display:flex; flex-direction:column; gap:2px; justify-content:center }
+.ml-board [data-active=true] { background:#2156ff0b; box-shadow:inset 0 0 0 2px #5580ef }
+.ml-board [data-filled=true] { color:#087759; background:#e1faf0 }
+.ml-board small { font-size:11px; color:var(--sub) }
+@media (max-width:510px),(max-height:590px) {
+  .ml-board { gap:5px }
+  .ml-board section>div { padding:3px; height:53px; font-size:10px }
+  .ml-board b { font-size:11px; padding:6px 3px }
+}

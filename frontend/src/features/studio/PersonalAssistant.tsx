@@ -272,7 +272,7 @@ export function PersonalAssistant({ close: onClose, bank, agentView }: {
           {pending ? t('Đang phân tích câu hỏi…', 'Classifying intent…') : temporary
             ? t('Trình duyệt không thể lưu nội dung. Nếu tải lại trang, bạn sẽ mất cuộc trò chuyện này.', 'Storage unavailable. Reloading this page will clear unsaved chats.')
             : classify ? t('Messaging chỉ phân loại ý định · Dữ liệu mẫu', 'Messaging classifies intent only · Sample data')
-            : bank ? 'ACB · ' + bank.profile[0].asOf + ' · ' + t('Tra cứu trên máy', 'On-device lookup')
+            : bank ? 'SPD Bank · ' + bank.profile[0].asOf + ' · ' + t('Tra cứu trên máy', 'On-device lookup')
             : t('Demo trên trình duyệt · Chỉ dùng dữ liệu mẫu', 'On-device demo · Use sample data only')}
         </small>
       </form>

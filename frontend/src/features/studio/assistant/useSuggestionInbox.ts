@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { employeeSession, scoped } from '../employee'
 import { useLanguage } from '../language'
 import { guidePreview } from '../deployment'
-import { tasks as examples } from '../tour/exampleAgent'
+import { mortgageName } from '../mortgage/workflow'
 import { canAutomate } from '../mirror/analysis'
 import { sampleReview, withSampleContext } from '../mirror/sampleActivity'
 import type { MirrorState } from '../mirror/useMirror'
@@ -74,11 +74,11 @@ export function useSuggestionInbox({ review, sample }: MirrorState, enabled: boo
   const gate=verified?.account===account && verified?.source===current?.analysis?verified:undefined
   const tourExample = illustrative && walking
   const tasks: Suggestion[] = tourExample ? [{
-    evidence:['P1'],decision:'create',action:'tracker',title:examples.contracts.name,
-    reason:t('Bạn kiểm tra hợp đồng rồi cập nhật bảng trạng thái.','You keep checking contracts and updating a status sheet.'),
+    evidence:['P1'],decision:'create',action:'tracker',title:mortgageName,
+    reason:t('Bạn kiểm tra chứng từ vay mua nhà và cập nhật bảng trạng thái.','You check mortgage documents and update a status sheet.'),
     human:t('Tôi có thể ghép hồ sơ và soạn thư nhắc để bạn duyệt.','I can match the records and draft reminders for your review.'),
-    offer:'AR-26001 · AR-26009',
-    prompt:t('Tạo bảng theo dõi nhà cung cấp và soạn thư nhắc để tôi duyệt.','Create a supplier status tracker with reminders for review.'),
+    offer:'MH-4821 · MH-4835',
+    prompt:t('Đối chiếu hồ sơ vay mua nhà và tạo bảng trạng thái cho tôi duyệt.','Check mortgage documents and prepare a status sheet for review.'),
     ask:false,continuous:false,
   }] : guidePreview && illustrative
     // Standalone preview has no Factory server. Show the sample cards outside the guided tour.

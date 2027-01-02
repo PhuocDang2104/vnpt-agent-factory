@@ -15,6 +15,8 @@ from factory.application.services.supplier import advance, due, idle, protect_sa
 from factory.application.services.edit_batch import SESSION_KEY, VerifiedEdits, verify_effect
 from factory.application.services.skill_registry import TRACKER_PARAMETERS
 from factory.domain.manual_register import valid_entries
+from factory.application.services import mortgage
+from factory.domain.mortgage import DESK as MORTGAGE
 
 
 def fingerprint(value: str) -> str:
@@ -109,7 +111,7 @@ class PgStudio(ReportStore):
 
     @staticmethod
     def _delete_agent(db, p, desk):
-        p = {**p, "desk": desk, "supplier": desk == SUPPLIER}
+        p = {**p, "desk": desk, "supplier": desk == SUPPLIER, "mortgage": desk == MORTGAGE}
         if not db.scalar(text("""
             SELECT EXISTS(SELECT 1 FROM shared.item WHERE account=:account AND key='session:'||:desk)
         """), p):
@@ -117,6 +119,7 @@ class PgStudio(ReportStore):
         if db.scalar(text("""
             SELECT EXISTS(SELECT 1 FROM shared.item WHERE account=:account AND
               ((key='desk:'||:desk AND body->>'pendingReview' IS NOT NULL)
+               OR (:mortgage AND key='mortgage' AND body->>'phase' IN ('review','drafts'))
                OR (:supplier AND key='tracker' AND body->>'phase' IN ('checkpoint','review','drafts'))))
         """), p):
             raise Conflict()
@@ -124,6 +127,7 @@ class PgStudio(ReportStore):
             DELETE FROM shared.item WHERE account=:account AND (
               key IN ('desk:'||:desk,'flow:'||:desk,'session:'||:desk,'report:'||:desk)
               OR (split_part(key,':',1)='rows' AND split_part(key,':',2)=:desk)
+              OR (:mortgage AND key='mortgage')
               OR (:supplier AND key IN ('supplierConfig','supplierPositions','tracker','trackerEdit')))
         """), p)
         db.execute(text("DELETE FROM shared.run WHERE account=:account AND desk=:desk"), p)
@@ -326,6 +330,12 @@ class PgStudio(ReportStore):
             ON CONFLICT (account,key) DO UPDATE
             SET version=excluded.version, body=excluded.body, updated_at=now()
         """), {**p, "body": json.dumps(new)})
+        PgStudio._activity(db, p, receipt)
+        PgStudio._commit_command(db, p)
+        return new
+
+    @staticmethod
+    def _activity(db, p, receipt):
         # Keep exactly one activity card per run across preview, review and individual decisions.
         db.execute(text("""
             DELETE FROM shared.run WHERE account=:account AND desk=:desk AND mutation=:run_id
@@ -338,6 +348,9 @@ class PgStudio(ReportStore):
                 SELECT id FROM shared.run WHERE account=:account AND desk=:desk ORDER BY id DESC OFFSET 15
             )
         """), p)
+
+    @staticmethod
+    def _commit_command(db, p):
         db.execute(text("UPDATE shared.workspace SET version=:version WHERE account=:account"), p)
         db.execute(text("""
             INSERT INTO shared.mutation(account,id,fingerprint,version) VALUES (:account,:id,:fingerprint,:version)
@@ -345,9 +358,66 @@ class PgStudio(ReportStore):
         db.execute(text("""
             DELETE FROM shared.mutation WHERE account=:account AND created_at < now()-interval '24 hours'
         """), p)
-        return new
+
+    @staticmethod
+    def _casebook(db, account):
+        return db.scalar(text("SELECT body FROM shared.item WHERE account=:account AND key='mortgage'"),
+                         {"account": account})
+
+    def mortgage(self, username: str, token: str, command: mortgage.MortgageCommand | None = None):
+        if username != PROCUREMENT:
+            raise Expired()
+        with self.transaction(username, token, write=command is not None) as (db, account, version):
+            now = datetime.now(UTC)
+            if db.scalar(text("SELECT 1 FROM shared.item WHERE account=:account AND key=:key"),
+                         {"account": account, "key": "deleted:" + MORTGAGE}):
+                raise Conflict()
+            current = self._casebook(db, account) or mortgage.initial(now)
+            if command is None:
+                return current
+            return self._mortgage_write(db, account, version, current, command, now)
+
+    def _mortgage_write(self, db, account, version, current, command, now, automatic=False):
+        p = {"account": account, "id": command.mutation, "version": version + 1,
+             "fingerprint": fingerprint("mortgage:" + command.model_dump_json()), "desk": MORTGAGE}
+        previous = db.scalar(text("SELECT fingerprint FROM shared.mutation WHERE account=:account AND id=:id"), p)
+        if previous:
+            if previous != p["fingerprint"]:
+                raise Conflict()
+            return current
+        updated, receipt = mortgage.advance(current, command, now, automatic=automatic)
+        db.execute(text("""
+            INSERT INTO shared.item(account,key,version,body) VALUES (:account,'mortgage',:version,CAST(:body AS jsonb))
+            ON CONFLICT (account,key) DO UPDATE
+            SET version=excluded.version, body=excluded.body, updated_at=now()
+        """), {**p, "body": json.dumps(updated)})
+        if receipt:
+            self._activity(db, {**p, "run_id": UUID(updated["runId"] or current["runId"])}, receipt)
+        self._commit_command(db, p)
+        return updated
+
+    def _mortgage_tick(self):
+        now = datetime.now(UTC)
+        with self.engine.begin() as db:
+            p = {"account": PROCUREMENT}
+            db.execute(text("SELECT set_config('atoms.account',:account,true)"), p)
+            state = self._casebook(db, PROCUREMENT)
+            if not state or not mortgage.due(state, now):
+                return
+            version = db.scalar(text("""
+                SELECT version FROM shared.workspace WHERE account=:account AND expires_at IS NULL
+                FOR UPDATE SKIP LOCKED
+            """), p)
+            current = self._casebook(db, PROCUREMENT)
+            if version is not None and current and mortgage.due(current, now):
+                cmd = mortgage.MortgageCommand(action="run", revision=current["revision"], mutation=uuid4())
+                self._mortgage_write(db, PROCUREMENT, version, current, cmd, now, automatic=True)
 
     def tick(self):
+        self._mortgage_tick()
+        self._supplier_tick()
+
+    def _supplier_tick(self):
         """No QA scheduler. The same workspace row serializes manual and scheduled transitions."""
         p = {"account": PROCUREMENT}
         scope = text("SELECT set_config('atoms.account',:account,true)")

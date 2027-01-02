@@ -19,12 +19,12 @@ async function employee(page: Page, vi = false) {
   await page.addInitScript(() => localStorage.setItem('atoms.mirror.setup', 'done'))
   await page.goto('/login' + (vi ? '?lang=vi' : ''))
   await expect(page.locator('#sign-in select, #staff-role')).toHaveCount(0)
-  await expect(page.locator('#username')).toHaveValue('an.tm@acb.example')
+  await expect(page.locator('#username')).toHaveValue('evelyn.chan@spd.example')
   await page.locator('#sign-in button[type=submit]').press('Enter')
   // Entry and floor transitions have dedicated WebGL coverage in public-office.
   await page.waitForURL(/view=agents/, { waitUntil: 'commit' })
   await page.goto('/?view=agents&mode=2d' + (vi ? '&lang=vi' : ''))
-  await expect(page.locator('.agent-card')).toHaveCount(3)
+  await expect(page.locator('.agent-card')).toHaveCount(4)
 }
 
 test('Workflow assistant uses one Query history, separate from personal chat', async ({page}) => {
@@ -33,7 +33,7 @@ test('Workflow assistant uses one Query history, separate from personal chat', a
   // Exercise the offline explanation renderer independently of provider wording.
   await page.route('**/studio/assist',route=>route.fulfill({json:{reply:null}}))
   await employee(page)
-  await page.locator('.agent-card .tool-info').first().click()
+  await page.locator('.agent-card .tool-info').nth(1).click()
   await expect(page.locator('.flow-side, .work-drawer')).toHaveCount(0)
   const assistant = page.getByRole('button',{name:'Workflow assistant',exact:true})
   await assistant.click()
@@ -162,20 +162,20 @@ test('ACB employee runs the two news desks, reopens history and switches to gues
   const cards = page.locator('.agent-card')
   await expect(cards.filter({hasText:'Procurement review'})).toHaveCount(0)
   await expect(cards.filter({hasText:'Supplier Status Tracker'})).toHaveCount(1)
-  await expect(page.locator('.bank-toggle')).toContainText('Trần Minh An')
+  await expect(page.locator('.bank-toggle')).toContainText('Evelyn Chan')
   await shot(page, 'acb-desks')
   const feeds: string[] = []
   page.on('response', r => {
     if (r.url().includes('/api/v1/acb/feeds/') && r.ok()) feeds.push(new URL(r.url()).pathname)
   })
   for (const [i, expected] of ['8/11', '7/10'].entries()) {
-    const card = cards.nth(i)
+    const card = cards.nth(i+1)
     await card.locator('.agent-cta').click()
     await expect(card.locator('.agent-result')).toContainText(expected)
   }
   expect(feeds).toEqual(['/api/v1/acb/feeds/banking.rss', '/api/v1/acb/feeds/signals.html'])
-  await expect(cards.nth(0).locator('.agent-result')).toContainText('NEWS-BANK-01')
-  await expect(cards.nth(1).locator('.agent-result')).toContainText('NEWS-AI-01')
+  await expect(cards.nth(1).locator('.agent-result')).toContainText('NEWS-BANK-01')
+  await expect(cards.nth(2).locator('.agent-result')).toContainText('NEWS-AI-01')
   await shot(page, 'acb-results')
   await page.reload()
   await expect(page.locator('.agent-time[aria-expanded]')).toHaveCount(2)
@@ -269,7 +269,7 @@ test('New Agent, header notifications and 2D switch work without opening chat', 
   await expect(notices.locator('[data-unread=true]')).toHaveCount(0)
   await expect(notices.locator('.notification-row').first()).toBeVisible()
   await page.reload()
-  await expect(page.locator('.agent-card')).toHaveCount(3)
+  await expect(page.locator('.agent-card')).toHaveCount(4)
   await expect(bell.locator('i')).toHaveCount(0)
   await bell.click()
   await notices.locator('button').filter({hasText:'8 of 11 stories'}).first().click()
@@ -284,13 +284,13 @@ test('New Agent, header notifications and 2D switch work without opening chat', 
   await page.getByRole('menuitemradio',{name:'Table'}).click()
   await page.locator('.rail [data-page="Agents"]').click()
   await showCards(page)
-  await expect(page.locator('.agent-card')).toHaveCount(3)
+  await expect(page.locator('.agent-card')).toHaveCount(4)
   await expect(page.locator('.work-drawer')).toHaveCount(0)
 })
 
 test('Human approval holds the task across reloads and only resumes on an explicit decision',async({page})=>{
   await employee(page)
-  const open=()=>page.locator('.agent-card .tool-info').first().click()
+  const open=()=>page.locator('.agent-card .tool-info').nth(1).click()
   await open()
   const hitl=page.locator('.kind-hitl')
   const next=page.locator('.react-flow__edge[data-id^="unique>"]').first()

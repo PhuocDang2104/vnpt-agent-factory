@@ -1,0 +1,133 @@
+.mh-canvas .supplier-board { inset:0 }
+.mh-canvas .supplier-caption { pointer-events:none }
+.mh-canvas .react-flow__controls { display:flex; flex-direction:row; left:8px; bottom:0; margin:0; transform:none; width:auto; height:auto; gap:1px; overflow:hidden; background:var(--edge); border-radius:12px; box-shadow:0 3px 12px #19244714 }
+.mh-canvas .react-flow__controls-button { background:var(--surface); color:var(--ink); padding:10px; width:36px; height:36px; border:0 }
+.mh-canvas .react-flow__controls-button svg { fill:currentColor }
+.mh-canvas .react-flow__handle { background:var(--surface); width:10px; height:10px; border:2px solid #99adcc }
+.mh-canvas .supplier-tile .supplier-symbol { background:var(--glow); border-radius:13px; width:52px; height:52px }
+.mh-canvas .supplier-tile .supplier-symbol svg { width:32px; height:32px }
+.mh-canvas .supplier-tile:is([data-node=teams],[data-node=gmail],[data-node=sheet]) .supplier-symbol { background:transparent }
+.mh-canvas .supplier-tile:is([data-node=teams],[data-node=gmail],[data-node=sheet]) svg { width:39px; height:39px }
+.mh-canvas .supplier-caption small { font-size:13px }
+.mh-canvas .supplier-caption strong { font-size:16px }
+.mh-history p { padding:6px 0; border-bottom:1px solid var(--edge); font-size:12px }
+.mh-canvas[data-stacked=true] .supplier-tile:not(.pill) strong { font-size:21px; letter-spacing:-.65px }
+.mh-canvas[data-stacked=true] .supplier-tile .supplier-symbol svg { width:43px; height:43px }
+.mh-editor { position:relative; min-height:0; font-size:14px }
+.mh-editor :where(button,input,textarea) { color:inherit; font:inherit }
+.mh-editor :where(button) { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:8px 12px; border:1px solid var(--edge); border-radius:12px; font-weight:560; background:var(--surface); cursor:pointer }
+.mh-editor :where(button:hover:not(:disabled)) { background:color-mix(in srgb,var(--accent) 7%,var(--surface)); color:var(--accent) }
+.mh-editor :where(button:disabled) { cursor:default; opacity:.5 }
+.mh-editor button:not(.react-flow__controls-button) svg,.mh-dialog b svg { width:18px; height:18px; flex:none }
+.mh-bar,.mh-dialog header,.mh-dialog footer,.mh-search,.mh-ribbon,.mh-actions,.mh-pip header,.mh-pip label { display:flex; align-items:center; gap:10px }
+.mh-bar { padding:12px 18px; border-bottom:1px solid var(--edge) }
+.mh-bar>svg { width:21px; color:var(--accent) }
+.mh-bar b { margin-right:auto; font-size:16px; font-weight:650; letter-spacing:-.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.mh-talk { background:#edf4ff; color:#144bdd; border-color:#bdd6ff }
+.mh-bar .mh-talk img,.mh-pip header img { width:25px }
+.mh-body,.mh-main { position:relative; display:flex; flex:1; min-height:0; min-width:0; background:var(--board) }
+.mh-main { flex-direction:column }
+.mh-ribbon { padding:12px 18px 0; flex-wrap:wrap; color:var(--sub); gap:7px 15px; font-size:13px }
+.mh-ribbon button { font-size:13px; padding:6px 10px }
+.mh-actions { align-self:center; margin:10px auto 16px; max-width:100%; justify-content:center; flex-wrap:wrap }
+.mh-editor .mh-action { color:white; border:0; background:linear-gradient(115deg,#225dfa,#174ada); padding:11px 17px; box-shadow:0 5px 14px #2054ec20; border-radius:13px }
+.mh-editor .mh-action:hover { background:#133ecc; color:white }
+.mh-actions .mh-action { min-height:48px; font-size:16px; padding-inline:24px }
+.mh-editor .mh-link { color:var(--accent); padding:0; background:transparent; border:0; gap:3px; font-weight:640 }
+.mh-dialog { background:var(--surface); color:var(--ink); width:min(1040px,95vw); max-height:92dvh; border:1px solid var(--edge); border-radius:22px; box-shadow:0 24px 80px #10204c33; margin:auto; padding:0; overflow:auto; text-align:left }
+.mh-dialog::backdrop { background:#0c193264; backdrop-filter:blur(3px) }
+.mh-dialog header { border-bottom:1px solid var(--edge); padding:16px 22px; position:sticky; top:0; background:var(--surface); z-index:2 }
+.mh-dialog header>svg { color:var(--accent); width:34px; height:34px }
+.mh-dialog header div,.mh-dialog footer small,.mh-pip header b { margin-right:auto }
+.mh-dialog header b { font-size:19px; letter-spacing:-.04em }
+.mh-editor small { color:var(--sub); display:block; margin-top:4px; font-size:12px }
+.mh-dialog fieldset { min-width:0; margin:0; padding:20px 22px; border:0 }
+.mh-dialog footer { padding-top:17px; flex-wrap:wrap }
+.mh-stats,.mh-files { display:grid; grid-template-columns:repeat(4,1fr); gap:10px }
+.mh-stats button,.mh-chip { color:#097353; background:#e1f8ed; font-weight:570; font-size:12.5px; border-radius:8px; white-space:nowrap; padding:5px 8px }
+.mh-editor [data-status="Missing documents"] { background:#fff2dc; color:#965008 }
+.mh-editor [data-status="Awaiting review"] { background:#edf2ff; color:#2853c6 }
+.mh-editor [data-status="On hold"] { background:#ffeaee; color:#a93249 }
+.mh-stats button { border:1px solid transparent; font-size:13px; padding:13px; justify-content:flex-start; border-radius:14px }
+.mh-stats b { font-size:22px }
+.mh-stats button[aria-pressed=true] { border-color:currentColor }
+.mh-search { margin:16px 0 12px; justify-content:space-between }
+.mh-editor input,.mh-editor textarea { padding:10px 12px; border-radius:10px; border:1px solid var(--edge); background:var(--surface); min-width:0 }
+.mh-search input { width:min(56%,265px) }
+.mh-scroll { border:1px solid var(--edge); border-radius:13px; overflow:auto; max-height:45vh }
+.mh-scroll table { text-align:left; width:100%; border-spacing:0; color:var(--ink); font-size:13px }
+.mh-scroll th,.mh-scroll td { padding:10px 12px; white-space:nowrap; border-bottom:1px solid var(--edge) }
+.mh-scroll td:last-child { white-space:normal; min-width:180px; line-height:1.45; color:var(--sub) }
+.mh-scroll th { position:sticky; top:0; z-index:1; background:var(--board); font-size:12px; font-weight:630 }
+.mh-scroll td:first-child,.mh-scroll th:first-child { position:sticky; left:0; background:var(--surface) }
+.mh-scroll th:first-child { top:0; z-index:2; background:var(--board) }
+.mh-scroll tr:hover td { background:color-mix(in srgb,var(--surface) 93%,var(--accent)) }
+.mh-profile { margin:18px 0; padding:18px; border-radius:14px; color:#113979; background:linear-gradient(110deg,#eaf3ff,#f0f7fa) }
+.mh-profile h3 { margin:6px 0; font-size:25px; letter-spacing:-.04em }
+.mh-files { grid-template-columns:1fr 1fr }
+.mh-files section,.mh-checks { border-radius:14px; border:1px solid var(--edge); padding:16px }
+.mh-checks { margin-top:12px }
+.mh-files b { display:flex; align-items:center; gap:7px }
+.mh-files svg { color:var(--accent) }
+.mh-dialog p,.mh-pip p,.mh-calendar p { color:var(--sub); line-height:1.5; margin:9px 0 }
+.mh-empty { display:grid; justify-items:center; gap:12px; padding:32px }
+.mh-mail { display:grid; grid-template-columns:200px 1fr; gap:20px }
+.mh-mail nav { display:flex; flex-direction:column; gap:6px; max-height:56vh; overflow:auto }
+.mh-mail nav button { justify-content:flex-start; text-align:left; border-color:transparent; gap:13px; padding:11px 13px; white-space:nowrap }
+.mh-mail nav button[aria-pressed=true] { color:var(--accent); border-color:var(--accent); background:color-mix(in srgb,var(--accent) 6%,var(--surface)) }
+.mh-editor .mh-mail nav button svg:first-child { width:25px; height:25px }
+.mh-mail section { min-width:0; overflow-wrap:anywhere }
+.mh-mail section>b { font-size:17px }
+.mh-editor textarea { resize:vertical; width:100%; min-height:110px; line-height:1.6; box-sizing:border-box }
+.mh-body .mh-mail textarea,.mh-mail .mh-body { min-height:min(32vh,320px); padding:16px; background:var(--board); border-radius:12px; white-space:pre-wrap }
+.mh-pip,.mh-calendar { background:var(--surface); padding:18px; z-index:4; overflow:auto }
+.mh-calendar { position:absolute; top:50px; left:16px; width:min(300px,80%); border:1px solid var(--edge); border-radius:15px; box-shadow:0 10px 35px #19234424 }
+.mh-pip { flex:0 0 min(345px,36%); border-left:1px solid var(--edge) }
+.mh-pip label { margin:14px 0 }
+.mh-pip form { display:grid; gap:6px; justify-items:end }
+.mh-pip input[type=number] { width:72px }
+@media (max-width:840px) {
+  .mh-bar { padding:9px; gap:6px }
+  .mh-bar>svg,.mh-bar span,.mh-byline { display:none }
+  .mh-dialog fieldset,.mh-dialog header { padding:12px }
+  .mh-dialog header>svg { width:24px }
+  .mh-dialog header button,.mh-dialog footer button { font-size:12px; padding:8px; white-space:nowrap }
+  .mh-dialog header b { font-size:16px }
+  .mh-stats { grid-template-columns:1fr 1fr; gap:6px }
+  .mh-stats button { font-size:11px; gap:4px; padding:6px }
+  .mh-stats b { font-size:17px }
+  .mh-files,.mh-mail { grid-template-columns:1fr }
+  .mh-mail nav { flex-direction:row }
+  .mh-mail nav button { padding:7px; gap:6px }
+  .mh-pip { position:absolute; inset:0 0 0 auto; width:min(100%,360px) }
+  .mh-bar b { font-size:14px; white-space:normal; line-height:1.2 }
+  .mh-ribbon { padding:9px; font-size:12px }
+  .mh-actions { margin-bottom:8px }
+}
+@media (max-width:600px) {
+  .mh-dialog header { gap:6px; min-height:68px; box-sizing:border-box }
+  .mh-dialog header small { font-size:10px }
+  .mh-dialog header button { padding:7px; gap:4px }
+  .mh-dialog header>svg { display:none }
+  .mh-scroll thead { display:none }
+  .mh-scroll table, .mh-scroll tbody { display:block }
+  .mh-scroll tr { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px; padding:11px; border-bottom:1px solid var(--edge) }
+  .mh-scroll td,.mh-scroll td:first-child { padding:0; border:none; position:static; font-size:12px; white-space:normal }
+  .mh-scroll td:nth-child(2) { grid-area:2/1 }
+  .mh-scroll td:nth-child(5) { grid-area:3/1/4/3; color:var(--sub) }
+  .mh-scroll td:nth-child(5)::before { content:'↳ '; color:var(--accent) }
+  .mh-scroll tr:hover td { background:transparent }
+  .mh-scroll td:last-child { grid-row:4; color:var(--ink); margin-top:4px }
+  .mh-scroll td:nth-child(4) { grid-area:2/2; justify-self:end; font-weight:600 }
+  .mh-scroll td:nth-child(3) { grid-area:1/2; justify-self:end }
+  .mh-scroll td:nth-child(4)::after { content:' d' }
+  .mh-scroll td:last-child { grid-column:1/-1; overflow-wrap:anywhere }
+  .mh-scroll td .mh-chip { font-size:11px; padding:4px 6px }
+  .mh-dialog .mh-stats button { white-space:normal; text-align:left }
+  .mh-dialog fieldset { padding:9px }
+  .mh-dialog footer { gap:7px }
+}
+@media (prefers-reduced-motion:no-preference){
+  .studio:not(.still) .mh-dialog[open] { animation:mh-open .24s ease-out }
+  @keyframes mh-open { from { transform:translateY(10px); opacity:0 } }
+}

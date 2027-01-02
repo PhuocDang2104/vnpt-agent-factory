@@ -216,7 +216,7 @@ def test_only_separate_per_draft_actions_can_deliver():
     state = step(review, "review")
     assert len(state["drafts"]) == 6
     first = state["drafts"][0]
-    assert first["to"].endswith("@acb.example") and "Chào" in first["body"]
+    assert first["to"].endswith("@spd.example") and "Chào" in first["body"]
     key = first["id"]
     with pytest.raises(Conflict):
         step(state, "send", id=key)

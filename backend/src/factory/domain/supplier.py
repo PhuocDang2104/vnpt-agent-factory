@@ -203,5 +203,5 @@ def reminder(row, language):
         body = (f"Hi {name},\n\n{supplier} ({key}) has been waiting for {days} days. "
                 f"Next step — {row['next'].lower()}. Could you confirm the latest status and expected date?"
                 "\n\nThank you,\nProcurement")
-    return {"id": key, "to": CONTACTS[team][1] + "@acb.example", "subject": subject,
+    return {"id": key, "to": CONTACTS[team][1] + "@spd.example", "subject": subject,
             "body": body, "status": "pending"}

@@ -51,7 +51,7 @@ export function summaryDocument({title,entry,plan,vi}:BriefFile,origin:string) {
     'section{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;border-bottom:1px solid #dfe6f1;padding:22px 0;break-inside:avoid}.n{font-size:13px;font-weight:700;background:#eaf1ff;color:#2354df;border-radius:8px;line-height:32px;height:32px;text-align:center}'+
     'footer{display:flex;gap:16px;margin-top:15px;flex-wrap:wrap}a{color:#2150cb;font-weight:600;font-size:13px;text-underline-offset:4px}@media(max-width:620px),print{main{margin:0;box-shadow:none;padding:20px}section{grid-template-columns:26px 1fr;gap:9px}.n{line-height:26px;height:26px}}'+
     (table?'main{max-width:1080px;padding:clamp(18px,4vw,42px)}.grid{overflow:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{min-width:90px;text-align:left;padding:12px 10px;vertical-align:top;border-bottom:1px solid #dfe6f1}th{background:#edf3ff;color:#193c90}tr:nth-child(even){background:#f7f9fe}td:last-child{min-width:154px;color:#526783}':'')+
-    '</style></head><body><main><header><b>ATOMS'+(plan?' &nbsp; / &nbsp; ACB':'')+'</b>'+heading+'</header><h1>'+esc(title)+'</h1><small>'+
+    '</style></head><body><main><header><b>ATOMS'+(plan?' &nbsp; / &nbsp; SPD Bank':'')+'</b>'+heading+'</header><h1>'+esc(title)+'</h1><small>'+
     esc(stamp)+' ICT · v'+entry.version+' · '+sections.length+(plan?t(' chính sách',sections.length===1?' policy':' policies'):t(' mục',sections.length===1?' item':' items'))+'</small><aside>'+esc(table?.summary??intro)+'</aside>'+
     data+'<footer><small>ATOMS · '+t('Tài liệu nội bộ','Internal document')+'</small></footer></main></body></html>'
   return {html,filename}

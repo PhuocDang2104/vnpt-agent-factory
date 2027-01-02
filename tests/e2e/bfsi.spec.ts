@@ -19,7 +19,7 @@ async function openStaff(page:Page,role:'atm'|'compliance', vi=false) {
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/login?lang='+lang+'&role='+role)
   await expect(page.locator('#sign-in select, #staff-role')).toHaveCount(0)
-  await expect(page.locator('#username')).toHaveValue(role==='atm' ? 'linh.nn@acb.example' : 'vy.lt@acb.example')
+  await expect(page.locator('#username')).toHaveValue(role==='atm' ? 'linh.nn@spd.example' : 'vy.lt@spd.example')
   await shot(page,'staff-login-'+role)
   await page.locator('#sign-in button[type=submit]').press('Enter')
   // Entry and floor transitions have dedicated WebGL coverage in public-office.
@@ -121,7 +121,7 @@ for(const [prompt,name,hit] of [
 ]) test('Infrastructure Query · '+name,async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/login')
-  await expect(page.locator('#username')).toHaveValue('an.tm@acb.example')
+  await expect(page.locator('#username')).toHaveValue('evelyn.chan@spd.example')
   await page.locator('#sign-in button[type=submit]').press('Enter')
   await page.waitForURL(/view=agents/)
   await page.goto('/?view=agents&mode=2d')

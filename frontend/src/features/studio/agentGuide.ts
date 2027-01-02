@@ -122,7 +122,7 @@ export function describeView(view: AgentView, vi: boolean) {
   }else if(rev.policy){
     purpose=t('Tổng hợp chính sách theo phạm vi đã xác nhận thành tài liệu HTML có nguồn đối chiếu.',
       'Summarise the confirmed policy scope as an HTML document with links to the original sources.')
-    source='ACB · '+rev.policy.codes.join(', ')
+    source='SPD Bank · '+rev.policy.codes.join(', ')
     note=t('Chỉ đọc tài liệu được cấp quyền. Chọn Chạy để mở tệp hoặc tải lại từ Hoạt động.',
       'Only authorised records are read. Select Run to open the file or reopen it in Activity.')
   } else if (hasOperation && action === 'sourcing') {

@@ -1,3 +1,4 @@
+import { mortgageId, type Mortgage, type MortgageAction } from './mortgage/workflow'
 import { reportSupplier } from './supplier/trace'
 import { employeeSession, forgetSession, staff, suggestionsKey } from './employee'
 import type { Session } from './factory'
@@ -136,10 +137,12 @@ export class AccountStore {
       const id = key.slice(5)
       records[id] = {...value as Registry[string], history:this.base.history[id] ?? []}
     }
-    const history = this.base.history[supplierId]
-    if (history && !records[supplierId]) records[supplierId] = {
+    for (const id of [supplierId,mortgageId]) {
+      const history = this.base.history[id]
+      if (history && !records[id]) records[id] = {
       edit:0, history, due:0, seen:[],
       settings:{action:'report',keywords:'',source:'',next:'',frequency:'off',clock:'08:00'},
+      }
     }
     return records
   }
@@ -242,6 +245,15 @@ export class AccountStore {
       this.state=this.pending.length?'saving':'saved'
       this.notify()
       if(this.pending.length)this.refresh()
+    }
+  }
+  async mortgage(command?: MortgageAction, revision?: number): Promise<Mortgage> {
+    if (!command) return this.request('mortgage')
+    if (this.state==='expired' || revision===undefined) throw Error('sync')
+    try {
+      return await this.request('mortgage','POST',JSON.stringify({...command,revision,mutation:crypto.randomUUID()}))
+    } finally {
+      this.refresh()
     }
   }
   async tracker(command: Command, revision: number): Promise<Tracker> {

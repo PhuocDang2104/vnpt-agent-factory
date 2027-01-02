@@ -4,7 +4,7 @@
 }
 .studio .bank-toggle { width:100%; display:flex; align-items:center; gap:14px; text-align:left; padding:14px 18px; color:inherit; background:transparent; height:auto }
 .bank-toggle:hover { background:var(--surface2) }
-.studio .bank-toggle .acb-word { width:63px; height:auto; flex:none; padding:4px; background:#fff; border-radius:7px; object-fit:contain }
+.studio .bank-toggle .acb-word { width:92px; height:auto; flex:none; padding:4px; background:#fff; border-radius:7px; object-fit:contain }
 .bank-library small { color:var(--sub); font-size:12px; display:block; margin-top:3px; font-weight:400 }
 .bank-open { margin-left:auto; color:var(--primary); text-align:right; font-weight:600 }
 .studio .bank-dialog {
@@ -17,7 +17,7 @@
 .bank-dialog[open] { display:grid; grid-template-rows:auto minmax(390px, 1fr) }
 .bank-title, .bank-browser h3, .bank-browser label { display:flex; align-items:center; gap:10px }
 .bank-title { gap:16px; padding:18px 22px; border-bottom:1px solid var(--edge) }
-.bank-title .acb-word { width:78px; height:auto; padding:7px; background:white; border-radius:8px }
+.bank-title .acb-word { width:110px; height:auto; padding:7px; background:white; border-radius:8px }
 .bank-title h2 { margin:0; font-size:19px; line-height:1.25; letter-spacing:-.035em }
 .bank-title small { display:block; margin-top:4px; font-size:12px; color:var(--sub) }
 .bank-close { flex:none; width:36px; height:36px; margin-left:auto; color:var(--sub) }

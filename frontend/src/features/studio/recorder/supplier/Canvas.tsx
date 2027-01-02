@@ -101,7 +101,7 @@ export default function Canvas(props:Props){
         <button data-page="Assistant" onClick={demo.openAssistant}><Pip motion={busy?'thinking':'idle'}/><span>{t('Trợ lý','Assistant')}</span></button>
         <span className="flex"/>
         <button aria-label={log} onClick={()=>show('activity')}><Activity/><span>{log}</span></button>
-        <span className="account-face" role="img" aria-label="Minh An">MA</span>
+        <span className="account-face" role="img" aria-label="Evelyn Chan">EC</span>
         <button title={back} onClick={sheet}><LogOut/><span>Workspace</span></button>
       </nav>
       <div className="work-window">

@@ -30,9 +30,9 @@ export const policyRequest = (text:string) => {
   const key=clean(text)
   return policyWord.test(key) && (summaryWord.test(key)||/\b(agent|tao|create|build)\b/.test(key))
 }
-export const policyTitle = (lang:PolicyPlan['lang']) => lang==='vi'?'Tổng hợp chính sách ACB':'ACB policy brief'
+export const policyTitle = (lang:PolicyPlan['lang']) => lang==='vi'?'Tổng hợp chính sách SPD Bank':'SPD Bank policy brief'
 export function policySpec(plan:PolicyPlan):Definition {
-  return {...template('ACB'),title:policyTitle(plan.lang),search:false,csv:false,
+  return {...template('SPD Bank'),title:policyTitle(plan.lang),search:false,csv:false,
     fields:fieldsFor('Policy ID,Title,Version,Owner,Rule:note,Source')}
 }
 export function intakeChoices(state:Intake,policies:Policies) {
@@ -50,7 +50,7 @@ export function policyTurn(input:string,policies:Policies,vi:boolean,previous?:I
   const lang=vi?'vi':'en'
   const t=(vn:string,en:string)=>lang==='vi'?vn:en
   if(cancelIntake(input))return {text:t('Đã hủy yêu cầu. Chưa tạo agent.','Request cancelled. No agent was created.')}
-  if(!policies.length)return {text:t('Tài khoản hiện tại chưa có nguồn chính sách ACB. Hãy đăng nhập vào workspace được cấp quyền.','No ACB policy library is available. Sign in to an authorised workspace.')}
+  if(!policies.length)return {text:t('Tài khoản hiện tại chưa có nguồn chính sách SPD Bank. Hãy đăng nhập vào workspace được cấp quyền.','No SPD Bank policy library is available. Sign in to an authorised workspace.')}
   const intake:Intake={...previous,kind:'policy',lang,request:previous?.request??maskLocal(input)}
   const retry=(text:string):Turn=>({intake,text})
   const codes=policies.map(p=>p.code)
@@ -93,15 +93,15 @@ export function policyTurn(input:string,policies:Policies,vi:boolean,previous?:I
   if(/\b(co nhung|danh sach ma|liet ke ma|ma nao|what policies|which policies|list codes|available codes)\b/.test(q))
     return retry(t('Các chính sách có thể chọn','Available policies')+'\n\n- '+list(codes))
   if(!intake.codes){
-    return retry(t('Mình tìm thấy **'+codes.length+' chính sách ACB** bạn được phép đọc. Bạn muốn tổng hợp tất cả, một nhóm nghiệp vụ hay một số mã cụ thể?',
-      'You have access to **'+codes.length+' ACB policies**. Should I cover all of them, one area, or specific policy IDs?')+
+    return retry(t('Mình tìm thấy **'+codes.length+' chính sách SPD Bank** bạn được phép đọc. Bạn muốn tổng hợp tất cả, một nhóm nghiệp vụ hay một số mã cụ thể?',
+      'You have access to **'+codes.length+' SPD Bank policies**. Should I cover all of them, one area, or specific policy IDs?')+
       '\n\n'+t('Ví dụ, nhập ','For example, enter ')+codes.slice(0,2).join(', ')+t(' hoặc “liệt kê mã”.',' or “list codes”.'))
   }
   const scope=intake.codes.length===codes.length?t('Tất cả','All available'):intake.codes.join(', ')
   if(!intake.depth)return retry(t('Đã chọn **'+scope+'**. Bạn muốn đọc nhanh các điểm chính, xem chi tiết từng quy định hay dùng checklist để rà soát?',
     'Selected **'+scope+'**. Would you like the key points, a detailed report, or a review checklist?')+
     '\n\n'+t('File HTML sẽ có mã, phiên bản và liên kết tài liệu gốc.','The HTML file will include policy IDs, versions and links to source documents.'))
-  return retry(t('**Kế hoạch tạo agent**','**Agent plan**')+'\n\n- ACB · '+intake.codes.length+t(' chính sách · ',' policies · ')+scope+
+  return retry(t('**Kế hoạch tạo agent**','**Agent plan**')+'\n\n- SPD Bank · '+intake.codes.length+t(' chính sách · ',' policies · ')+scope+
     '\n- '+t('Đọc theo quyền → loại trùng → tổng hợp','Read authorised policies → deduplicate → summarise')+
     '\n- '+modes[intake.depth][lang]+' · HTML · '+t('Tiếng Việt','English')+' · PDF\n- '+t('Chạy thủ công, không gửi ra ngoài.','Manual runs, no external delivery.')+
     '\n\n'+t('Xác nhận để tạo hoặc nhập thay đổi.','Confirm to build or type a change.'))

@@ -52,7 +52,7 @@ export function Infrastructure({ data, connected, sample, ops, active, initialAg
     { label: t('Nhân viên', 'Workers'), rows: data.agents.map(a => [a.name, positionLabel(a.role, vi)]) },
     { label: t('Công việc', 'Tasks'), rows: data.tasks.map(task => lessonCopy(task, vi)).map(task => [task.title, task.detail]) },
     ...(data.bank ? [
-      { label: t('ACB · Quy định', 'ACB · Policies'), rows: data.bank.policies.map(p => [p.code + ' · ' + (vi ? p.title : p.en), vi ? p.rule : p.english]) },
+      { label: t('SPD Bank · Quy định', 'SPD Bank · Policies'), rows: data.bank.policies.map(p => [p.code + ' · ' + (vi ? p.title : p.en), vi ? p.rule : p.english]) },
       { label: 'Private VPC', rows: data.bank.services.map(s => [s.title, s.owner + ' · Tier ' + s.tier]) },
       { label: t('Mua sắm', 'Procurement'), rows: data.bank.requests.map(r => [r.code + ' · ' + requestLabel(r.title, vi), r.costCentre + ' · ' + r.vendor]) },
     ] : []),
@@ -112,7 +112,7 @@ export function Infrastructure({ data, connected, sample, ops, active, initialAg
                 <div className="service-stats">
                   <strong><Activity /> {sample ? t('Dữ liệu mẫu có sẵn', 'Bundled sample') : connected ? t('Đã kết nối Office API', 'Office API connected') : t('Ngoại tuyến · Bản lưu gần nhất', 'Offline · Last snapshot')}</strong>
                   {!sample && <small>{t('Đồng bộ gần nhất ·', 'Last sync ·')} {new Date(data.now * 1000).toLocaleTimeString('en-GB')}</small>}
-                  <small>{data.bank ? 'ACB · ' + data.bank.profile[0].asOf : t('Chỉ có dữ liệu mô phỏng', 'Simulation data only')}</small>
+                  <small>{data.bank ? 'SPD Bank · ' + data.bank.profile[0].asOf : t('Chỉ có dữ liệu mô phỏng', 'Simulation data only')}</small>
                 </div>
                 <h3>{t('Xem dữ liệu', 'Explore records')}</h3>
                 <div className="service-tables">

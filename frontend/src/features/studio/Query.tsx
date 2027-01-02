@@ -379,7 +379,7 @@ export function Query({ work, skills, returnToChat }: { work: Workshop; skills: 
                 )}
                 {!blank && <p>{t('Đặt câu hỏi hoặc mô tả thay đổi bạn muốn.', 'Ask about this workflow or request changes to build a new version.')}</p>}
                 {legacy && !intake && <button className="clarify-legacy" disabled={busy}
-                  onClick={()=>send('Tạo agent tổng hợp chính sách ACB')}>{t('Chọn phạm vi chính sách cho agent mới','Set up a new policy brief')}</button>}
+                  onClick={()=>send('Tạo agent tổng hợp chính sách SPD Bank')}>{t('Chọn phạm vi chính sách cho agent mới','Set up a new policy brief')}</button>}
               </div>
             )}
             {messages.map((m, i) => i===0&&run.session.versions[0]?.factory&&m.role==='You'?

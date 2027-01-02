@@ -37,6 +37,6 @@ export function Back({label, back}: {label:string; back:() => void}) {
 
 export function Viewer() {
   return <div className="ss-viewer">
-    <span>Minh An</span><b aria-hidden>MA</b>
+    <span>Evelyn Chan</span><b aria-hidden>EC</b>
   </div>
 }

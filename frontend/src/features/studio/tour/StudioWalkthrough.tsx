@@ -5,7 +5,7 @@ import { useLanguage } from '../language'
 import { cutout, outline, place, type Box, type Size } from './place'
 import type { WalkPage as Page } from './walkPath'
 import { TourCover } from './TourCover'
-import { CopyDemo } from './CopyDemo'
+import { MortgageLesson } from './MortgageLesson'
 import { MirrorDemo } from './MirrorDemo'
 import { PromptDemo } from './TourIllustrations'
 import type { SampleRun } from './TourCanvas'
@@ -45,7 +45,7 @@ function lessons(t:ReturnType<typeof useLanguage>['t']):Stop[] {
       id:'ideas', page:'suggestions', area:t('Trợ lý › Gợi ý chủ động','Assistant › Proactive Suggestions'),
       target:'.pa-suggestions .pa-incoming', compact:'.pa-suggest-mode',
       title:t('Mirror phát hiện thao tác lặp lại','Mirror spots a routine'),
-      text:t('Duyệt để tạo bản mẫu theo dõi nhà cung cấp.','Approve a sample Supplier Status Tracker build.'),
+      text:t('Duyệt bản mẫu theo dõi hồ sơ vay mua nhà.','Approve a sample Mortgage Application Follow-up build.'),
       next:t('Duyệt bản mẫu','Approve build'),
     },
     {id:'build',page:'canvas'},
@@ -270,7 +270,7 @@ function TourSteps({navigate,close}:Props) {
           <h2 id="studio-guide-title">{step.title}</h2>
           <p id="studio-guide-description" className={step.id==='show'||step.id==='ideas'?'cp-sr':undefined}>{step.text}</p>
           {step.id==='request' && <PromptDemo form={form}/>}
-          {step.id==='show' && <CopyDemo tool="recorder"/>}
+          {step.id==='show' && <MortgageLesson/>}
           {step.id==='ideas' && <MirrorDemo askToBuild/>}
           <footer>
             {count}

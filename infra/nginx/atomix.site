@@ -55,7 +55,7 @@ server {
         proxy_read_timeout 30s;
         proxy_pass http://api:8000;
     }
-    location ~ ^/api/v1/studio/(login|logout|models|google|workspace|calls|calls/SR-[0-9][0-9][0-9]|tracker|tracker/source/[A-Z0-9-]+)$ {
+    location ~ ^/api/v1/studio/(login|logout|models|google|workspace|calls|calls/SR-[0-9][0-9][0-9]|mortgage|tracker|tracker/source/[A-Z0-9-]+)$ {
         client_max_body_size 2m;
         limit_req zone=office burst=35 nodelay;
         proxy_set_header Connection "";

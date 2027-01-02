@@ -60,7 +60,7 @@ def pdf(row):
     c.rect(0, 670, 596, 172, fill=1, stroke=0)
     c.setFillColor("#ffffff")
     c.setFont("Helvetica-Bold", 14)
-    c.drawString(44, 788, "ATOMS    /    ACB    /    " + row.get("department", "Infrastructure Operations"))
+    c.drawString(44, 788, "ATOMS    /    SPD Bank    /    " + row.get("department", "Infrastructure Operations"))
     c.setFont("Helvetica-Bold", 25)
     c.drawString(44, 723, row["en"])
     y = 626
@@ -85,7 +85,7 @@ def pdf(row):
             y -= 18
         y -= 29
     c.setFont("Helvetica", 10)
-    c.drawString(44, 44, "ATOMS training scenario   /   Synthetic policy, not an ACB publication")
+    c.drawString(44, 44, "ATOMS training scenario   /   SPD Bank synthetic policy")
     c.save()
     return output.getvalue()
 
@@ -93,7 +93,7 @@ def pdf(row):
 def docx(row):
     output = BytesIO()
     paragraphs = [
-        "ATOMS   /   ACB   /   " + row.get("team", "HẠ TẦNG VÀ VẬN HÀNH").upper(),
+        "ATOMS   /   SPD Bank   /   " + row.get("team", "HẠ TẦNG VÀ VẬN HÀNH").upper(),
         row["code"] + "   ·   " + row["title"],
         "Phiên bản 1   ·   22/12/2026   ·   " + row["owner"],
         "Phạm vi áp dụng", "Kịch bản vận hành hạ tầng Private VPC. Kiểm tra theo ngày chốt dữ liệu.",
@@ -103,7 +103,7 @@ def docx(row):
         "Ngoại lệ và bằng chứng  ______________________________________",
         "Hướng xử lý  __________________________    Ngày hẹn  ____________",
         "Khi thiếu hoặc mâu thuẫn chứng từ, chuyển chủ hồ sơ. Kiểm tra lại sau mỗi lần điều chỉnh.",
-        "ATOMS · Tài liệu diễn tập, không phải văn bản ban hành của ACB.",
+        "ATOMS · Tài liệu diễn tập, không phải văn bản ban hành của SPD Bank.",
     ]
     body = ""
     for i, paragraph in enumerate(paragraphs):

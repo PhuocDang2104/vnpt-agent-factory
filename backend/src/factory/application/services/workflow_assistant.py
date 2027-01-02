@@ -134,7 +134,7 @@ def supplier_view(config: SupplierConfig):
         "required_reviews": [k for k in gates + config.checks if k not in absent],
         "missing_steps": config.removed,
         "inputs": sources,
-        "provenance": "Read-only synthetic ACB workspace snapshots. No live SAP, risk or mail connection.",
+        "provenance": "Read-only synthetic SPD Bank workspace snapshots. No live SAP, risk or mail connection.",
         "tools": {
             "AI Extract after SAP": config.extract,
             "AI Summary after inbox": config.mail and config.mailSummary,
@@ -276,7 +276,7 @@ def context(question: Question, role: str, items: dict, *,
                                                       "required_reviews", "editCapabilities")
                             if k in workflow}
         if draft.get("policy"):
-            workflow["source"] = "Read-only ACB policy register, filtered to the confirmed IDs. HTML with PDF/DOCX links."
+            workflow["source"] = "Read-only SPD Bank policy register, filtered to the confirmed IDs. HTML with PDF/DOCX links."
     view = {"workflow": workflow, "recent_conversation": history, "ui_language": question.lang}
     if memory:
         view["memory_summary"] = memory[:1] + memory[max(1, len(memory) - 9):]

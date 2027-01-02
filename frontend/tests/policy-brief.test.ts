@@ -29,7 +29,7 @@ function build(){
 describe('Policy intake and output',()=>{
   it('accepts a Vietnamese request in English and waits for explicit confirmation',()=>{
     expect(first.intake).toEqual({kind:'policy',request,lang:'en'})
-    expect(first.text).toContain('ACB policies')
+    expect(first.text).toContain('SPD Bank policies')
     expect(second.intake?.codes).toEqual(['MS-01','NCC-02'])
     expect(third.plan).toBeUndefined()
     expect(plan).toEqual({codes:['MS-01','NCC-02'],depth:'checklist',lang:'en'})

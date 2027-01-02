@@ -14,6 +14,8 @@ from .workflow_assistant import BRIEF, Question, mask
 # Only describe templates that are still visible in this workspace. Avoid reading
 # prompts, arguments, mail or run receipts from their individual conversations.
 TEMPLATES = {
+    "spd-mortgage": "Mortgage Application Follow-up: SPD Bank Hong Kong document checklist, status sheet, "
+                    "Gmail drafts for missing items and Teams for pending checks. Human review and test receipts only.",
     SUPPLIER: "Supplier Status Tracker: contract, risk, supplier and mail snapshots, manual review and drafts",
     "acb-tenders": "Supplier Pulse: rank synthetic supplier posts from X, Facebook and LinkedIn with Apify, AI summaries and sentiment",
     "acb-calls": "Call Review: rank my sample calls by four communication checks, review recordings and coaching tips",

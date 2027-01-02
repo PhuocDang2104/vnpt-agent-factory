@@ -402,15 +402,15 @@ function Config({
             ))}
         </select>
       </label>
-      {policy ? <p>ACB · {policy.codes.join(', ')} · HTML</p> : draft.action === 'sourcing' ? (
-        <p>ACB · PostgreSQL · {desk.bank?.profile[0].asOf}<br/>MS-01 · NCC-02 · KS-03 · DC-04</p>
+      {policy ? <p>SPD Bank · {policy.codes.join(', ')} · HTML</p> : draft.action === 'sourcing' ? (
+        <p>SPD Bank · PostgreSQL · {desk.bank?.profile[0].asOf}<br/>MS-01 · NCC-02 · KS-03 · DC-04</p>
       ) : draft.action === 'radar' ? (
         <p>
           {guidePreview ? 'Open Canvas to review the Teams messages and the Excel sheet.'
             : t('Để đổi nguồn tin hoặc bộ lọc, mở Canvas, chỉnh sửa rồi chọn “Áp dụng workflow”.', 'Edit sources and filters in Canvas, then choose “Apply workflow”.')}
         </p>
       ) : draft.action === 'report' && report ? (
-        <p>ACB · {reportLabelsFor(report, vi).join(' · ')} · {desk.bank?.profile[0].asOf}</p>
+        <p>SPD Bank · {reportLabelsFor(report, vi).join(' · ')} · {desk.bank?.profile[0].asOf}</p>
       ) : draft.action === 'report' ? (
         <p>
           {t('Đếm số bản ghi và tính tổng từng cột số. Chọn “Mở công cụ” để thêm dữ liệu mẫu. Mỗi bản tải xuống lưu dữ liệu riêng.', 'Count entries and total numeric fields for this version. Use Open tool to add synthetic records. Downloaded copies have separate storage.')}
@@ -490,7 +490,7 @@ function Config({
         </select>
       </label>
       <p>
-        {t('Sau khi chạy thành công, agent sẽ chuyển kết quả cho agent tiếp theo. Agent ACB và công cụ tạo báo cáo hoặc tệp HTML dùng dữ liệu riêng.', 'The next agent receives these results. ACB agents, reports and HTML builders use their own data.')}
+        {t('Sau khi chạy thành công, agent sẽ chuyển kết quả cho agent tiếp theo. Agent SPD Bank và công cụ tạo báo cáo hoặc tệp HTML dùng dữ liệu riêng.', 'The next agent receives these results. SPD Bank agents, reports and HTML builders use their own data.')}
       </p>
       <button className="desk-primary" disabled={!ops.ready || !desk.version || saving || !validDays(draft.scheduleDays)}>
         <Check />

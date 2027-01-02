@@ -62,6 +62,7 @@ import { finishTour, tourPending } from './tour/place'
 import { Pip } from './recorder/workspace/Pip'
 import { baySize, slots } from '@/plugins/office3d/atomix/Bays'
 import { account, connectAccount } from './shared'
+import { mortgageId } from './mortgage/workflow'
 import { supplierId } from './supplier/types'
 import { AccountSync } from './AccountSync'
 import { openWorkshop, useWorkshop } from './useWorkshop'
@@ -240,7 +241,7 @@ function StudioView({ data, now, connected, initial: workshop }: ReadyProps & {i
   const [arrival, setArrival] = useState(entry === 'agents' && params.get('intro') === '1' && params.get('mode') !== '2d' ? 1 : 0)
   const [tour, setTour] = useState(() => !productTourEnabled && tourEnabled && tourPending(location.search, history.state?.factoryTour))
   const [walking, walk] = useState(() => productTourEnabled && !guide && (params.get('walk')==='1' || !!history.state?.studioWalkthrough))
-  const tourCanvas = walking && params.get('example')==='supplier'
+  const tourCanvas = walking && ['mortgage','supplier'].includes(params.get('example')??'')
   const [previewSheet,previewResult]=useState(()=>{
     if(!guidePreview || params.get('example')!=='result') return
     const messages=chatInput.split('\n')
@@ -334,9 +335,9 @@ function StudioView({ data, now, connected, initial: workshop }: ReadyProps & {i
     const timer = setTimeout(() => notify(''), 2800)
     return () => clearTimeout(timer)
   }, [notice])
-  const [side, panel] = useState<Mode | 'QuerySkills' | 'Desks' | 'Services' | ''>(entry === 'canvas' ? 'Query' : '')
+  const [side, panel] = useState<Mode | 'QuerySkills' | 'Desks' | 'Services' | ''>(entry === 'canvas' && params.get('project')!==mortgageId ? 'Query' : '')
   const main = useRef<HTMLElement>(null)
-  const drawer = usePresence(side, main, '.work-drawer')
+  const drawer = usePresence(editor && assigned?.id===mortgageId && side==='Query' ? '' : side, main, '.work-drawer')
   const [bay, setBay] = useState(0)
   const [quality, setQuality] = useState<Quality>(() => (preference('quality') as Quality) || 'auto')
   const [evening, night] = useState(() => preference('theme') === 'dark')
@@ -442,7 +443,7 @@ function StudioView({ data, now, connected, initial: workshop }: ReadyProps & {i
     url.searchParams.set('view', next)
     url.searchParams.delete('guide')
     url.searchParams.delete('walk')
-    if (url.searchParams.get('example')==='supplier') url.searchParams.delete('example')
+    if (['mortgage','supplier'].includes(url.searchParams.get('example')??'')) url.searchParams.delete('example')
     url.searchParams.delete('project')
     url.searchParams.delete('sample')
     url.searchParams.delete('intro')
@@ -599,7 +600,7 @@ function StudioView({ data, now, connected, initial: workshop }: ReadyProps & {i
     select(id)
   }
   const openDesk = (id: string) => {
-    if (id === supplierId) return canvas(id)
+    if (id === supplierId || id === mortgageId) return canvas(id)
     server.close()
     const desk = ops.desks.find((d) => d.id === id)
     if (!desk) return
@@ -646,7 +647,7 @@ function StudioView({ data, now, connected, initial: workshop }: ReadyProps & {i
       // The walkthrough owns an isolated sample, never a user's editable desk.
       openCanvas(false)
       const url = new URL(location.href)
-      url.searchParams.set('example','supplier')
+      url.searchParams.set('example','mortgage')
       history.replaceState(history.state,'',url)
     } else if(section==='settings') visit('Settings')
   }
@@ -865,7 +866,7 @@ function StudioView({ data, now, connected, initial: workshop }: ReadyProps & {i
             </button>
           ))}
           <span className="account-face" role="img" aria-label={profileName ?? t('Khách', 'Guest')}
-            title={google ? 'Google · ' + google : data.bank ? 'ACB · ' + profileName : profileName ? profileName + ' · Demo' : t('Khách', 'Guest')}>
+            title={google ? 'Google · ' + google : data.bank ? 'SPD Bank · ' + profileName : profileName ? profileName + ' · Demo' : t('Khách', 'Guest')}>
             {google ? initials(google) : member ? staff[member].initials : signedIn() ? 'B' : 'G'}
           </span>
           {signedIn() ? (
@@ -927,7 +928,7 @@ function StudioView({ data, now, connected, initial: workshop }: ReadyProps & {i
                       title={desk.title + ' · ' + deskStatus(desk, ops.records[desk.id], vi) + t(' · Kéo hoặc nhấn Shift+Enter để chuyển bàn', ' · Drag or press Shift+Enter to move')}
                     >
                       <AgentDot hue={desk.hue} />
-                      <strong>{desk.supplier && !vi ? 'Supplier Tracker' : desk.title}</strong>
+                      <strong>{desk.supplier && !vi ? 'Supplier Tracker' : desk.id===mortgageId ? t('Hồ sơ vay','Mortgage Desk') : desk.title}</strong>
                       {desk.scheduled && <i className="scheduled" />}
                     </button>
                   ))}
@@ -1094,7 +1095,7 @@ function StudioView({ data, now, connected, initial: workshop }: ReadyProps & {i
             planning={drawer === 'QuerySkills' && !run.revision} openSkills={() => show('QuerySkills')} close={() => show('')}
             schedule={editor && assigned?.id === supplierId ? () => window.dispatchEvent(new Event('atoms:supplier-schedule')) : undefined}
             openDesk={editor ? id => {
-              if (id === supplierId) canvas(id)
+              if (id === supplierId || id === mortgageId) canvas(id)
               else { show('Desks'); select(id) }
             } : openDesk} />
         )}

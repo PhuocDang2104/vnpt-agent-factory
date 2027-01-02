@@ -272,7 +272,7 @@ SCOPE = """Help someone design a policy summary agent in ATOMS. Respond in the u
 Interpret the latest message in the context of the recent conversation and the current selection.
 Choose IDs only from policy_library. Preserve the chosen scope unless the user changes it. Match groups by
 meaning, including closely related controls. Only include all policies if requested. Never silently replace
-a missing or inaccessible policy, or guess a scope from 'ACB policies'. Leave codes empty when scope is unclear.
+a missing or inaccessible policy, or guess a scope from 'SPD Bank policies'. Leave codes empty when scope is unclear.
 Depth is brief for key takeaways, detail for complete policy rules, checklist for review steps, or null
 when not specified. A request to summarise does not by itself specify depth. Ask for the most useful missing
 choice with concrete examples from the library. Once ready, give a brief, natural plan, list the selected

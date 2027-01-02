@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Check } from 'lucide-react'
 import { useLanguage } from '../language'
-import { SymbolIcon } from '../supplier/SymbolIcon'
-import type { NodeId } from '../supplier/types'
+import { Mark as SymbolIcon } from '../mortgage/Graph'
+import type { NodeId } from '../mortgage/workflow'
 import { DemoControl } from './DemoControl'
 import { useDemoClock } from './useDemoClock'
 
@@ -10,24 +10,18 @@ type Stage = { nodes:NodeId[]; title:string; output:string }
 
 // The first node anchors the result. Parallel inputs light up together.
 // The sample stops at sheet review, before any draft or delivery.
-export function useRunStages(edit?:'oldest'|'waiting') {
+export function useRunStages() {
   const {t}=useLanguage()
   const stages:Stage[]=[
-    {nodes:['ariba','risk','suppliers','mail'], title:t('Đã đọc 4 nguồn','4 sources loaded'),
-      output:t('Lotus Storage · 2 hợp đồng','Lotus Storage · 2 contracts')},
-    {nodes:['extract','summary'], title:t('Đã trích xuất mã hợp đồng','Contract IDs extracted'),
-      output:'AR-26001  ·  AR-26009'},
-    {nodes:['join'], title:t('Đã ghép 2 hồ sơ','2 records matched'),
-      output:t('AR-26001 · Chờ duyệt rủi ro','AR-26001 · Risk review open')},
-    {nodes:['filter'], title:t('Đã kiểm tra trạng thái','Status checked'),
-      output:t('1 sẵn sàng ký · 1 chờ duyệt','1 ready to sign · 1 pending')},
+    {nodes:['applications','documents','payroll','verification'],title:t('Đã đọc 4 nguồn','4 sources loaded'),
+      output:t('SPD Bank · 3 hồ sơ','SPD Bank · 3 applications')},
+    {nodes:['ocr','profile'],title:t('Đọc hồ sơ','Scan fields extracted'),output:'MH-4821 · Chloe Lau'},
+    {nodes:['match'],title:t('Đã khớp mã','Application IDs matched'),output:t('3 hồ sơ · 3 mã','3 records · 3 matches')},
+    {nodes:['external','spd','variable'],title:t('Kiểm tra thu nhập','Income checks complete'),
+      output:t('MH-4821 · Thiếu 1 sao kê','MH-4821 · 1 statement missing')},
+    {nodes:['sheet'],title:t('Đã tạo bảng trạng thái','Status sheet created'),
+      output:t('Chờ bạn kiểm tra','Waiting for your review')},
   ]
-  if(edit==='waiting') stages.push({nodes:[edit],title:t('Đã lọc hồ sơ chờ','Pending cases only'),
-    output:t('AR-26001 · 39 ngày','AR-26001 · 39 days')})
-  if(edit==='oldest') stages.push({nodes:[edit],title:t('Đã xếp theo thời gian chờ','Longest wait first'),
-    output:t('39 ngày → 3 ngày','39 days → 3 days')})
-  stages.push({nodes:['sheet'],title:t('Đã tạo bảng trạng thái','Status sheet created'),
-    output:t('Chờ bạn kiểm tra','Waiting for your review')})
   return stages
 }
 
